@@ -534,5 +534,46 @@ class BookingFlowTest extends TestCase
             ->assertRedirect(route('admin.orders.show', $booking->id));
         $this->assertSame(BookingStatus::COMPLETED, $booking->fresh()->status);
         $this->assertSame('refunded', $booking->fresh()->deposit_status);
+
+        // 6. Hapus data dari Daftar Pemesanan & Transaksi (serta pastikan topbar pengumuman tidak muncul di publik)
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Platform Sewa Mobil &amp; Edukasi Otomotif Terbaik di Malang Raya', false);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.orders.destroy', $booking->id))
+            ->assertRedirect(route('admin.orders.index'))
+            ->assertSessionHas('success');
+        $this->assertDatabaseMissing('bookings', ['id' => $booking->id]);
+
+        $txBooking = Booking::create([
+            'booking_code' => Booking::generateUniqueCode(),
+            'car_case_study_id' => $car->id,
+            'status' => BookingStatus::WAITING_DP,
+            'package_type' => 'self_drive',
+            'duration_days' => 1,
+            'start_date' => now()->toDateString(),
+            'pickup_time' => '08:00',
+            'end_date' => now()->addDay()->toDateString(),
+            'return_time' => '18:00',
+            'customer_name' => 'Uji Hapus Transaksi',
+            'customer_whatsapp' => '081234500001',
+            'customer_nik' => '3573021908850099',
+            'daily_rate' => 300000,
+            'base_rental_amount' => 300000,
+            'delivery_fee' => 0,
+            'addons_amount' => 0,
+            'deposit_amount' => 500000,
+            'total_amount' => 800000,
+            'dp_amount' => 400000,
+            'remaining_amount' => 400000,
+            'verification_checks' => Booking::defaultVerificationChecks(),
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.transactions.destroy', $txBooking->id))
+            ->assertRedirect(route('admin.transactions.index'))
+            ->assertSessionHas('success');
+        $this->assertDatabaseMissing('bookings', ['id' => $txBooking->id]);
     }
 }

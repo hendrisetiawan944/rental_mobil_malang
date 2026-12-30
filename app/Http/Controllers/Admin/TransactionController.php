@@ -262,6 +262,17 @@ class TransactionController extends Controller
         ]);
     }
 
+    public function destroy(Booking $booking): RedirectResponse
+    {
+        $invoiceNumber = $booking->display_invoice_number;
+        $bookingCode = $booking->booking_code;
+        $booking->delete();
+
+        return redirect()
+            ->route('admin.transactions.index')
+            ->with('success', "Data transaksi #{$invoiceNumber} (Booking #{$bookingCode}) berhasil dihapus.");
+    }
+
     protected function buildFilteredQuery(
         string $tab,
         string $search,

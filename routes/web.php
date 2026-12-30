@@ -114,6 +114,7 @@ Route::prefix('backoffice')->name('admin.')->group(function () {
             Route::patch('/transaksi/{booking}/reject', [TransactionController::class, 'reject'])->whereNumber('booking')->name('transactions.reject');
             Route::get('/transaksi/{booking}/kuitansi', [TransactionController::class, 'receipt'])->whereNumber('booking')->name('transactions.receipt');
             Route::get('/transaksi/{booking}', [TransactionController::class, 'show'])->whereNumber('booking')->name('transactions.show');
+            Route::delete('/transaksi/{booking}', [TransactionController::class, 'destroy'])->whereNumber('booking')->name('transactions.destroy');
 
             // 2. Kalender Armada & Jadwal Sewa
             Route::get('/kalender', [FleetCalendarController::class, 'index'])->name('fleet-calendar.index');
@@ -124,6 +125,7 @@ Route::prefix('backoffice')->name('admin.')->group(function () {
             Route::post('/pemesanan', [OrderController::class, 'store'])->name('orders.store');
             Route::get('/pemesanan/export', [OrderController::class, 'export'])->name('orders.export');
             Route::get('/pemesanan/{booking}', [OrderController::class, 'show'])->whereNumber('booking')->name('orders.show');
+            Route::delete('/pemesanan/{booking}', [OrderController::class, 'destroy'])->whereNumber('booking')->name('orders.destroy');
             Route::post('/pemesanan/{booking}/serah-terima', [OrderController::class, 'handover'])->whereNumber('booking')->name('orders.handover');
             Route::get('/pemesanan/{booking}/berita-acara', [OrderController::class, 'handoverPdf'])->whereNumber('booking')->name('orders.handover-pdf');
             Route::patch('/pemesanan/{booking}/pengembalian', [OrderController::class, 'returnUnit'])->whereNumber('booking')->name('orders.return');

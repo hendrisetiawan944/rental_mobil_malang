@@ -44,43 +44,43 @@
         </div>
 
         <!-- 4 KPI Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
                 <p class="text-xs font-semibold text-slate-500">Total Pemesanan (Terverifikasi)</p>
                 <p class="text-2xl font-extrabold text-slate-900 mt-1.5">{{ $stats['total_verified'] }} Pemesanan</p>
-                <p class="text-[11px] text-slate-500 mt-1">{{ $stats['active_running'] }} Aktif Berjalan &bull; {{ $stats['ready_pickup'] }} Siap Ambil</p>
+                <p class="text-[11px] text-slate-500 mt-1.5">{{ $stats['active_running'] }} Aktif Berjalan &bull; {{ $stats['ready_pickup'] }} Siap Ambil</p>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-semibold text-slate-500">Siap Ambil (Dikonfirmasi)</p>
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                 </div>
                 <p class="text-2xl font-extrabold text-slate-900 mt-1.5">{{ $stats['ready_pickup'] }} Booking</p>
-                <p class="text-[11px] text-slate-500 mt-1">Selesai verifikasi DP 50% &mdash; Siap serah terima armada</p>
+                <p class="text-[11px] text-slate-500 mt-1.5">Selesai verifikasi DP 50% &mdash; Siap serah terima armada</p>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-2">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-2">
                 <p class="text-xs font-semibold text-slate-500">Sedang Berjalan (Disewa)</p>
                 <p class="text-2xl font-extrabold text-slate-900">{{ $stats['ongoing'] }} Unit</p>
                 <div>
-                    <p class="text-[11px] text-slate-500 mb-1">Tingkat okupansi armada: <strong class="text-slate-800">{{ $stats['occupancy_percent'] }}%</strong></p>
+                    <p class="text-[11px] text-slate-500 mb-1.5">Tingkat okupansi armada: <strong class="text-slate-800">{{ $stats['occupancy_percent'] }}%</strong></p>
                     <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
                         <div class="h-full rounded-full bg-[#2563EB]" style="width: {{ $stats['occupancy_percent'] }}%"></div>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
                 <p class="text-xs font-semibold text-slate-500">Selesai (Bulan Ini)</p>
                 <p class="text-2xl font-extrabold text-slate-900 mt-1.5">{{ $stats['completed_month'] }} Unit</p>
-                <p class="text-[11px] text-emerald-600 font-semibold mt-1">Total selesai: {{ $stats['completed_total'] }} pemesanan</p>
+                <p class="text-[11px] text-emerald-600 font-semibold mt-1.5">Total selesai: {{ $stats['completed_total'] }} pemesanan</p>
             </div>
         </div>
 
         <!-- Tabs, Filter & Tabel Daftar Pemesanan -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div class="px-5 pt-3 border-b border-slate-100 flex items-center gap-5 overflow-x-auto">
+            <div class="px-6 pt-3.5 border-b border-slate-100 flex items-center gap-6 overflow-x-auto">
                 @foreach($tabs as $key => $t)
                     <a href="{{ route('admin.orders.index', array_filter(array_merge(request()->except('page'), ['tab' => $key === 'all' ? null : $key]))) }}"
                        class="pb-3 text-xs font-bold whitespace-nowrap border-b-2 transition {{ $activeTab === $key ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500 hover:text-slate-800' }}">
@@ -89,7 +89,7 @@
                 @endforeach
             </div>
 
-            <form method="GET" action="{{ route('admin.orders.index') }}" class="p-4 border-b border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-2.5">
+            <form method="GET" action="{{ route('admin.orders.index') }}" class="px-6 py-4 border-b border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-3">
                 @if($activeTab !== 'all')
                     <input type="hidden" name="tab" value="{{ $activeTab }}">
                 @endif
@@ -128,7 +128,7 @@
                 </div>
             </form>
 
-            <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+            <div class="px-6 py-3.5 border-b border-slate-100 flex items-center justify-between">
                 <h2 class="text-sm font-extrabold text-slate-900">Daftar Pemesanan Sewa</h2>
                 <span class="text-xs text-slate-500">Menampilkan {{ $orders->count() }} dari {{ $orders->total() }} booking</span>
             </div>
@@ -137,14 +137,14 @@
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-500">
-                            <th class="px-4 py-3">No. Booking</th>
-                            <th class="px-4 py-3">Pelanggan / Kontak</th>
-                            <th class="px-4 py-3">Unit Armada</th>
-                            <th class="px-4 py-3">Paket &amp; Durasi</th>
-                            <th class="px-4 py-3">Jadwal Sewa</th>
-                            <th class="px-4 py-3">Total Biaya / DP</th>
-                            <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3 text-right">Aksi</th>
+                            <th class="px-5 py-3.5">No. Booking</th>
+                            <th class="px-4 py-3.5">Pelanggan / Kontak</th>
+                            <th class="px-4 py-3.5">Unit Armada</th>
+                            <th class="px-4 py-3.5">Paket &amp; Durasi</th>
+                            <th class="px-4 py-3.5">Jadwal Sewa</th>
+                            <th class="px-4 py-3.5">Total Biaya / DP</th>
+                            <th class="px-4 py-3.5">Status</th>
+                            <th class="px-5 py-3.5 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-xs">
@@ -154,47 +154,65 @@
                                 $isReady = $st === \App\Enums\BookingStatus::CONFIRMED;
                             @endphp
                             <tr class="hover:bg-slate-50/70 transition">
-                                <td class="px-4 py-3.5 font-extrabold text-slate-900 whitespace-nowrap">#{{ $order->booking_code }}</td>
-                                <td class="px-4 py-3.5">
+                                <td class="px-5 py-4 font-extrabold text-slate-900 whitespace-nowrap">#{{ $order->booking_code }}</td>
+                                <td class="px-4 py-4">
                                     <p class="font-bold text-slate-900">{{ $order->customer_name }}</p>
-                                    <p class="text-[11px] text-slate-500">{{ $order->customer_whatsapp }}</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">{{ $order->customer_whatsapp }}</p>
                                 </td>
-                                <td class="px-4 py-3.5">
+                                <td class="px-4 py-4">
                                     <p class="font-bold text-slate-900">{{ $order->carCaseStudy?->name ?? 'Armada' }}</p>
-                                    <p class="text-[11px] text-slate-500">{{ $order->display_plate_number }}</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">{{ $order->display_plate_number }}</p>
                                 </td>
-                                <td class="px-4 py-3.5">
+                                <td class="px-4 py-4">
                                     <p class="font-semibold text-slate-800">{{ $order->package_short_label }} ({{ $order->duration_days }} Hari)</p>
                                     @if($order->addon_baby_seat || $order->addon_out_of_zone)
-                                        <p class="text-[11px] text-slate-500">{{ $order->addons_ticket_label }}</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">{{ $order->addons_ticket_label }}</p>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3.5 font-semibold text-slate-700 whitespace-nowrap">
+                                <td class="px-4 py-4 font-semibold text-slate-700 whitespace-nowrap">
                                     {{ $order->start_date?->translatedFormat('d M Y') }} &ndash; {{ $order->end_date?->translatedFormat('d M Y') }}
                                 </td>
-                                <td class="px-4 py-3.5 whitespace-nowrap">
+                                <td class="px-4 py-4 whitespace-nowrap">
                                     <p class="font-extrabold text-slate-900">Rp {{ number_format((int) $order->total_amount, 0, ',', '.') }}</p>
-                                    <p class="text-[11px] {{ $order->is_fully_paid ? 'text-emerald-600 font-semibold' : 'text-slate-500' }}">
+                                    <p class="text-[11px] mt-0.5 {{ $order->is_fully_paid ? 'text-emerald-600 font-semibold' : 'text-slate-500' }}">
                                         {{ $order->is_fully_paid ? 'Lunas 100%' : 'DP Lunas ✓ Rp ' . number_format((int) $order->dp_amount, 0, ',', '.') }}
                                     </p>
                                 </td>
-                                <td class="px-4 py-3.5 whitespace-nowrap">
+                                <td class="px-4 py-4 whitespace-nowrap">
                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-bold {{ $st->badgeClasses() }}">
                                         {{ $st->shortLabel() }}
                                     </span>
                                 </td>
-                                <td class="px-4 py-3.5 text-right whitespace-nowrap">
-                                    @if($isReady)
-                                        <a href="{{ route('admin.orders.show', ['booking' => $order->id, 'handover' => 1]) }}"
-                                           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-[11px] font-bold shadow-2xs transition">
-                                            Serah Terima Unit
-                                        </a>
-                                    @else
-                                        <a href="{{ route('admin.orders.show', $order->id) }}"
-                                           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition">
-                                            Detail
-                                        </a>
-                                    @endif
+                                <td class="px-5 py-4 text-right whitespace-nowrap">
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        @if($isReady)
+                                            <a href="{{ route('admin.orders.show', ['booking' => $order->id, 'handover' => 1]) }}"
+                                               class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-[11px] font-bold shadow-2xs transition">
+                                                Serah Terima Unit
+                                            </a>
+                                        @else
+                                            <a href="{{ route('admin.orders.show', $order->id) }}"
+                                               class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition">
+                                                Detail
+                                            </a>
+                                        @endif
+
+                                        <form method="POST"
+                                              action="{{ route('admin.orders.destroy', $order->id) }}"
+                                              onsubmit="return confirm('Hapus data pemesanan #{{ $order->booking_code }} ({{ addslashes($order->customer_name) }})? Tindakan ini tidak dapat dibatalkan.');"
+                                              class="inline-flex">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    title="Hapus data"
+                                                    aria-label="Hapus data"
+                                                    class="inline-flex items-center justify-center p-1.5 rounded-lg border border-transparent text-slate-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200/80 transition cursor-pointer">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -209,7 +227,7 @@
             </div>
 
             @if($orders->hasPages())
-                <div class="px-5 py-3.5 border-t border-slate-100">
+                <div class="px-6 py-4 border-t border-slate-100">
                     {{ $orders->links() }}
                 </div>
             @endif

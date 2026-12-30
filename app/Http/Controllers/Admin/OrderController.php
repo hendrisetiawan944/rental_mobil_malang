@@ -432,6 +432,16 @@ class OrderController extends Controller
             ->with('success', 'Catatan keterlambatan / kendala untuk #' . $record->booking_code . ' telah tersimpan.');
     }
 
+    public function destroy(Booking $booking): RedirectResponse
+    {
+        $bookingCode = $booking->booking_code;
+        $booking->delete();
+
+        return redirect()
+            ->route('admin.orders.index')
+            ->with('success', "Data pemesanan #{$bookingCode} berhasil dihapus.");
+    }
+
     protected function buildFilteredQuery(
         string $tab,
         string $search,

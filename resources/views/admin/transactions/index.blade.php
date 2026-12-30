@@ -56,51 +56,51 @@
         </div>
 
         <!-- 5 KPI Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-5">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-semibold text-slate-500">Total Pendapatan Sewa</p>
                     <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
                     </span>
                 </div>
-                <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5">Rp {{ number_format($stats['total_revenue'], 0, ',', '.') }}</p>
-                <p class="text-[11px] text-slate-500 mt-1">{{ $stats['total_transactions'] }} Transaksi tercatat</p>
+                <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">Rp {{ number_format($stats['total_revenue'], 0, ',', '.') }}</p>
+                <p class="text-[11px] text-slate-500 mt-1.5">{{ $stats['total_transactions'] }} Transaksi tercatat</p>
             </div>
 
-            <div class="bg-white rounded-2xl border border-amber-200/90 p-4 shadow-xs">
+            <div class="bg-white rounded-2xl border border-amber-200/90 p-5 shadow-xs">
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-semibold text-amber-800">Menunggu Verifikasi DP 50%</p>
                     <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </span>
                 </div>
-                <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5">{{ $stats['pending_count'] }} Pesanan</p>
-                <p class="text-[11px] text-slate-500 mt-1 truncate">{{ $stats['pending_preview'] ?: 'Semua bukti telah diverifikasi' }}</p>
+                <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">{{ $stats['pending_count'] }} Pesanan</p>
+                <p class="text-[11px] text-slate-500 mt-1.5 truncate">{{ $stats['pending_preview'] ?: 'Semua bukti telah diverifikasi' }}</p>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
                 <p class="text-xs font-semibold text-slate-500">Terverifikasi DP 50%</p>
-                <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5">{{ $stats['verified_count'] }} Transaksi</p>
-                <p class="text-[11px] text-slate-500 mt-1">Otomatis masuk ke Daftar Pemesanan</p>
+                <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">{{ $stats['verified_count'] }} Transaksi</p>
+                <p class="text-[11px] text-slate-500 mt-1.5">Otomatis masuk ke Daftar Pemesanan</p>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
                 <p class="text-xs font-semibold text-slate-500">Sisa Pelunasan (Piutang)</p>
-                <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5">Rp {{ number_format($stats['total_receivable'], 0, ',', '.') }}</p>
-                <p class="text-[11px] text-slate-500 mt-1">Akan dibayar saat serah terima armada</p>
+                <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">Rp {{ number_format($stats['total_receivable'], 0, ',', '.') }}</p>
+                <p class="text-[11px] text-slate-500 mt-1.5">Akan dibayar saat serah terima armada</p>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
                 <p class="text-xs font-semibold text-slate-500">Jaminan Deposit</p>
-                <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5">Rp {{ number_format($stats['total_deposit'], 0, ',', '.') }}</p>
-                <p class="text-[11px] text-slate-500 mt-1">{{ $stats['active_deposit_count'] }} Deposit Aktif (Refundable)</p>
+                <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">Rp {{ number_format($stats['total_deposit'], 0, ',', '.') }}</p>
+                <p class="text-[11px] text-slate-500 mt-1.5">{{ $stats['active_deposit_count'] }} Deposit Aktif (Refundable)</p>
             </div>
         </div>
 
         <!-- Tabs & Filter -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div class="px-5 pt-3 border-b border-slate-100 flex items-center gap-5 overflow-x-auto">
+            <div class="px-6 pt-3.5 border-b border-slate-100 flex items-center gap-6 overflow-x-auto">
                 @foreach($tabs as $key => $t)
                     <a href="{{ route('admin.transactions.index', array_filter(array_merge(request()->except('page'), ['tab' => $key === 'all' ? null : $key]))) }}"
                        class="pb-3 text-xs font-bold whitespace-nowrap border-b-2 transition {{ $activeTab === $key ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500 hover:text-slate-800' }}">
@@ -109,7 +109,7 @@
                 @endforeach
             </div>
 
-            <form method="GET" action="{{ route('admin.transactions.index') }}" class="p-4 border-b border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-2.5">
+            <form method="GET" action="{{ route('admin.transactions.index') }}" class="px-6 py-4 border-b border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-3">
                 @if($activeTab !== 'all')
                     <input type="hidden" name="tab" value="{{ $activeTab }}">
                 @endif
@@ -152,7 +152,7 @@
             </form>
 
             <!-- Tabel Daftar Transaksi & Invoice -->
-            <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+            <div class="px-6 py-3.5 border-b border-slate-100 flex items-center justify-between">
                 <h2 class="text-sm font-extrabold text-slate-900">Daftar Transaksi &amp; Invoice</h2>
                 <span class="text-xs text-slate-500">Menampilkan {{ $transactions->count() }} dari {{ $transactions->total() }} transaksi</span>
             </div>
@@ -161,16 +161,16 @@
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-500">
-                            <th class="px-4 py-3">No. Invoice</th>
-                            <th class="px-4 py-3">No. Booking</th>
-                            <th class="px-4 py-3">Pelanggan / Kontak</th>
-                            <th class="px-4 py-3">Unit Armada</th>
-                            <th class="px-4 py-3">Tipe Pembayaran</th>
-                            <th class="px-4 py-3">Metode &amp; Bank</th>
-                            <th class="px-4 py-3">Total Tagihan</th>
-                            <th class="px-4 py-3">Jumlah Dibayar</th>
-                            <th class="px-4 py-3">Status Verifikasi &amp; Keuangan</th>
-                            <th class="px-4 py-3 text-right">Aksi</th>
+                            <th class="px-5 py-3.5">No. Invoice</th>
+                            <th class="px-4 py-3.5">No. Booking</th>
+                            <th class="px-4 py-3.5">Pelanggan / Kontak</th>
+                            <th class="px-4 py-3.5">Unit Armada</th>
+                            <th class="px-4 py-3.5">Tipe Pembayaran</th>
+                            <th class="px-4 py-3.5">Metode &amp; Bank</th>
+                            <th class="px-4 py-3.5">Total Tagihan</th>
+                            <th class="px-4 py-3.5">Jumlah Dibayar</th>
+                            <th class="px-4 py-3.5">Status Verifikasi &amp; Keuangan</th>
+                            <th class="px-5 py-3.5 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-xs">
@@ -182,35 +182,35 @@
                                 $isFullyPaid = $tx->is_fully_paid;
                             @endphp
                             <tr class="{{ $isPending ? 'bg-amber-50/55 hover:bg-amber-50/80' : 'hover:bg-slate-50/70' }} transition">
-                                <td class="px-4 py-3.5 font-extrabold text-slate-900 whitespace-nowrap">
+                                <td class="px-5 py-4 font-extrabold text-slate-900 whitespace-nowrap">
                                     #{{ $tx->display_invoice_number }}
                                 </td>
-                                <td class="px-4 py-3.5 font-bold text-slate-700 whitespace-nowrap">
+                                <td class="px-4 py-4 font-bold text-slate-700 whitespace-nowrap">
                                     #{{ $tx->booking_code }}
                                 </td>
-                                <td class="px-4 py-3.5">
+                                <td class="px-4 py-4">
                                     <p class="font-bold text-slate-900">{{ $tx->customer_name }}</p>
-                                    <p class="text-[11px] text-slate-500">{{ $tx->customer_whatsapp }}</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">{{ $tx->customer_whatsapp }}</p>
                                 </td>
-                                <td class="px-4 py-3.5">
+                                <td class="px-4 py-4">
                                     <p class="font-bold text-slate-900">{{ $tx->carCaseStudy?->name ?? 'Armada' }}</p>
-                                    <p class="text-[11px] text-slate-500">{{ $tx->display_plate_number }}</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">{{ $tx->display_plate_number }}</p>
                                 </td>
-                                <td class="px-4 py-3.5">
+                                <td class="px-4 py-4">
                                     <p class="font-semibold text-slate-800">{{ $isFullyPaid ? 'Pelunasan Akhir' : 'DP 50%' }}</p>
-                                    <p class="text-[11px] text-slate-500">(Sewa {{ $tx->duration_days }} Hari)</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">(Sewa {{ $tx->duration_days }} Hari)</p>
                                 </td>
-                                <td class="px-4 py-3.5">
+                                <td class="px-4 py-4">
                                     <p class="font-semibold text-slate-800">{{ $tx->payment_bank ? 'Bank ' . $tx->payment_bank : 'Transfer Bank' }}</p>
-                                    <p class="text-[11px] text-slate-500">{{ $tx->settlement_method ?: ($isUnpaid ? 'Menunggu' : 'Transfer') }}</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">{{ $tx->settlement_method ?: ($isUnpaid ? 'Menunggu' : 'Transfer') }}</p>
                                 </td>
-                                <td class="px-4 py-3.5 font-bold text-slate-900 whitespace-nowrap">
+                                <td class="px-4 py-4 font-bold text-slate-900 whitespace-nowrap">
                                     Rp {{ number_format((int) $tx->total_amount, 0, ',', '.') }}
                                 </td>
-                                <td class="px-4 py-3.5 font-extrabold whitespace-nowrap {{ $isPending ? 'text-amber-700' : ($isUnpaid ? 'text-slate-500' : 'text-slate-900') }}">
+                                <td class="px-4 py-4 font-extrabold whitespace-nowrap {{ $isPending ? 'text-amber-700' : ($isUnpaid ? 'text-slate-500' : 'text-slate-900') }}">
                                     Rp {{ number_format($isPending ? (int) $tx->dp_amount : $tx->paid_amount, 0, ',', '.') }}
                                 </td>
-                                <td class="px-4 py-3.5 whitespace-nowrap">
+                                <td class="px-4 py-4 whitespace-nowrap">
                                     @if($isPending)
                                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100/90 border border-amber-200 text-amber-800 text-[11px] font-bold">
                                             Menunggu Verifikasi DP 50%
@@ -229,8 +229,8 @@
                                         </span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3.5 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1.5">
+                                <td class="px-5 py-4 text-right whitespace-nowrap">
+                                    <div class="flex items-center justify-end gap-1.5">
                                         @if($isPending)
                                             <a href="{{ route('admin.transactions.show', $tx->id) }}" title="Lihat Detail"
                                                class="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
@@ -259,6 +259,22 @@
                                                 PDF
                                             </a>
                                         @endif
+
+                                        <form method="POST"
+                                              action="{{ route('admin.transactions.destroy', $tx->id) }}"
+                                              onsubmit="return confirm('Hapus data transaksi #{{ $tx->display_invoice_number }} ({{ addslashes($tx->customer_name) }})? Tindakan ini tidak dapat dibatalkan.');"
+                                              class="inline-flex">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    title="Hapus data"
+                                                    aria-label="Hapus data"
+                                                    class="inline-flex items-center justify-center p-1.5 rounded-lg border border-transparent text-slate-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200/80 transition cursor-pointer">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                </svg>
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>
@@ -274,7 +290,7 @@
             </div>
 
             @if($transactions->hasPages())
-                <div class="px-5 py-3.5 border-t border-slate-100">
+                <div class="px-6 py-4 border-t border-slate-100">
                     {{ $transactions->links() }}
                 </div>
             @endif
