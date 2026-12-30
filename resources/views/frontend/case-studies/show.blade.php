@@ -40,45 +40,45 @@
             <span class="text-slate-900 font-semibold">Detail {{ $caseStudy->name }}</span>
         </nav>
 
-        <!-- Grid Utama 2 Kolom (Sesuai Referensi Langkah 1: Kiri Profil & Spesifikasi, Kanan Panel Sewa & Booking) -->
+        <!-- Header Profil & Spesifikasi Unit (Full Width di Atas Grid 2 Kolom agar Foto Mobil & Panel Sewa Sejajar) -->
+        <header class="mb-6">
+            <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-bold">
+                    <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    {{ $caseStudy->segment }}
+                </span>
+                @if($caseStudy->status === 'draft')
+                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">
+                        Pratinjau Draft
+                    </span>
+                @endif
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl lg:text-[2rem] font-extrabold text-slate-900 tracking-tight leading-tight">
+                Profil &amp; Spesifikasi Unit: {{ $caseStudy->name }}
+            </h1>
+
+            <!-- Metadata -->
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 text-xs text-slate-500">
+                <div class="flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span class="font-medium text-slate-700">{{ $caseStudy->author_name }}</span>
+                </div>
+                <span class="text-slate-300">|</span>
+                <span>Tahun Unit: <strong class="font-semibold text-slate-700">{{ $caseStudy->model_year }}</strong></span>
+                <span class="text-slate-300">|</span>
+                <span>Kategori: <strong class="font-semibold text-slate-700">{{ $caseStudy->category?->name ?? $caseStudy->segment }}</strong></span>
+                <span class="text-slate-300">|</span>
+                <span>Waktu baca: <strong class="font-semibold text-slate-700">{{ $caseStudy->read_time }} menit</strong></span>
+                <span class="text-slate-300">|</span>
+                <span><strong class="font-semibold text-slate-700">{{ number_format($caseStudy->views_count, 0, ',', '.') }}</strong> pembaca</span>
+            </div>
+        </header>
+
+        <!-- Grid Utama 2 Kolom (Kiri Foto & Spesifikasi Unit, Kanan Panel Sewa & Booking Sejajar di Bagian Atas) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 xl:gap-8 items-start mb-10">
             <!-- Kolom Kiri -->
             <div class="lg:col-span-7 space-y-6">
-                <!-- Header Profil & Spesifikasi Unit -->
-                <div>
-                    <div class="flex flex-wrap items-center gap-2 mb-2.5">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-bold">
-                            <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                            {{ $caseStudy->segment }}
-                        </span>
-                        @if($caseStudy->status === 'draft')
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">
-                                Pratinjau Draft
-                            </span>
-                        @endif
-                    </div>
-
-                    <h1 class="text-2xl sm:text-3xl lg:text-[2rem] font-extrabold text-slate-900 tracking-tight leading-tight">
-                        Profil &amp; Spesifikasi Unit: {{ $caseStudy->name }}
-                    </h1>
-
-                    <!-- Metadata -->
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 text-xs text-slate-500">
-                        <div class="flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                            <span class="font-medium text-slate-700">{{ $caseStudy->author_name }}</span>
-                        </div>
-                        <span class="text-slate-300">|</span>
-                        <span>Tahun Unit: <strong class="font-semibold text-slate-700">{{ $caseStudy->model_year }}</strong></span>
-                        <span class="text-slate-300">|</span>
-                        <span>Kategori: <strong class="font-semibold text-slate-700">{{ $caseStudy->category?->name ?? $caseStudy->segment }}</strong></span>
-                        <span class="text-slate-300">|</span>
-                        <span>Waktu baca: <strong class="font-semibold text-slate-700">{{ $caseStudy->read_time }} menit</strong></span>
-                        <span class="text-slate-300">|</span>
-                        <span><strong class="font-semibold text-slate-700">{{ number_format($caseStudy->views_count, 0, ',', '.') }}</strong> pembaca</span>
-                    </div>
-                </div>
-
                 <!-- Foto Unit Utama + Pill Spesifikasi Bersih (Sesuai Referensi Langkah 1) -->
                 <div class="rounded-2xl overflow-hidden border border-slate-200/80 bg-white shadow-xs p-4 sm:p-5">
                     <div class="aspect-[16/10] w-full rounded-xl overflow-hidden bg-white flex items-center justify-center">
