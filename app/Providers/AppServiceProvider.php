@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Enums\BookingStatus;
+use App\Models\Booking;
 use App\Models\ContactMessage;
 use Carbon\Carbon;
 use Illuminate\Pagination\Paginator;
@@ -31,16 +33,25 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useTailwind();
 
         View::composer('layouts.admin', function ($view) {
-            if ($view->offsetExists('unreadMessagesCount')) {
-                return;
-            }
-            $unreadCount = 0;
-            try {
-                $unreadCount = ContactMessage::where('is_read', false)->count();
-            } catch (\Throwable) {
+            if (! $view->offsetExists('unreadMessagesCount')) {
                 $unreadCount = 0;
+                try {
+                    $unreadCount = ContactMessage::where('is_read', false)->count();
+                } catch (\Throwable) {
+                    $unreadCount = 0;
+                }
+                $view->with('unreadMessagesCount', $unreadCount);
             }
-            $view->with('unreadMessagesCount', $unreadCount);
+
+            if (! $view->offsetExists('pendingBookingsCount')) {
+                $pendingBookingsCount = 0;
+                try {
+                    $pendingBookingsCount = Booking::where('status', BookingStatus::PENDING_VERIFICATION->value)->count();
+                } catch (\Throwable) {
+                    $pendingBookingsCount = 0;
+                }
+                $view->with('pendingBookingsCount', $pendingBookingsCount);
+            }
         });
     }
 }

@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\Admin\AccountSettingsController;
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\CaseStudyController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\TaxonomyController;
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PublicAuthController;
@@ -16,8 +18,19 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/media/case-study/{id}', [MediaController::class, 'caseStudy'])->whereNumber('id')->name('media.case-study');
 Route::get('/media/post/{id}', [MediaController::class, 'post'])->whereNumber('id')->name('media.post');
+Route::get('/media/booking/{booking:booking_code}/{type}', [MediaController::class, 'bookingDocument'])->whereIn('type', ['identity', 'payment'])->name('media.booking-document');
 Route::get('/unit-mobil', [HomeController::class, 'caseStudies'])->name('case-studies.index');
 Route::get('/unit-mobil/{slug}', [HomeController::class, 'showCaseStudy'])->name('case-studies.show');
+
+// Alur Sewa & Booking 4 Langkah
+Route::post('/booking', [BookingController::class, 'store'])->name('bookings.store');
+Route::get('/booking/{booking:booking_code}/pembayaran', [BookingController::class, 'payment'])->name('bookings.payment');
+Route::post('/booking/{booking:booking_code}/pembayaran', [BookingController::class, 'submitPayment'])->name('bookings.payment.submit');
+Route::get('/booking/{booking:booking_code}/verifikasi', [BookingController::class, 'verification'])->name('bookings.verification');
+Route::get('/booking/{booking:booking_code}/status', [BookingController::class, 'status'])->name('bookings.status');
+Route::get('/booking/{booking:booking_code}/e-tiket', [BookingController::class, 'ticket'])->name('bookings.ticket');
+Route::get('/booking/{booking:booking_code}/e-tiket/cetak', [BookingController::class, 'ticketPrint'])->name('bookings.ticket.print');
+Route::get('/booking/{booking:booking_code}/invoice', [BookingController::class, 'invoice'])->name('bookings.invoice');
 
 // Redirect permanen (301) dari URL lama /studi-kasus ke /unit-mobil agar link lama tetap aman
 Route::get('/studi-kasus', function (\Illuminate\Http\Request $request) {
@@ -84,6 +97,14 @@ Route::prefix('backoffice')->name('admin.')->group(function () {
         Route::post('/tag', [TaxonomyController::class, 'storeTag'])->name('tags.store');
         Route::put('/tag/{tag}', [TaxonomyController::class, 'updateTag'])->name('tags.update');
         Route::delete('/tag/{tag}', [TaxonomyController::class, 'destroyTag'])->name('tags.destroy');
+
+        // Transaksi & Invoice -> Daftar Pesanan & Verifikasi Booking
+        Route::get('/pesanan', [AdminBookingController::class, 'index'])->name('bookings.index');
+        Route::get('/pesanan/{booking}', [AdminBookingController::class, 'show'])->name('bookings.show');
+        Route::patch('/pesanan/{booking}/checks', [AdminBookingController::class, 'updateChecks'])->name('bookings.checks');
+        Route::patch('/pesanan/{booking}/approve', [AdminBookingController::class, 'approve'])->name('bookings.approve');
+        Route::patch('/pesanan/{booking}/reject', [AdminBookingController::class, 'reject'])->name('bookings.reject');
+        Route::patch('/pesanan/{booking}/complete', [AdminBookingController::class, 'complete'])->name('bookings.complete');
 
         // Pesan Masuk (Hubungi Kami)
         Route::get('/pesan', [ContactMessageController::class, 'index'])->name('messages.index');

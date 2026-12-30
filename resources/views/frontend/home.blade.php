@@ -231,8 +231,8 @@
                 </div>
             </div>
 
-            <!-- Grid 3 Kartu Studi Kasus & Tarif Sewa -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="case-studies-grid" data-gsap-stagger>
+            <!-- Grid 3 Kolom Responsif & Seimbang (Tanpa Kartu Yatim di Baris Akhir) -->
+            <div class="flex flex-wrap justify-center gap-6" id="case-studies-grid" data-gsap-stagger>
                 @forelse($caseStudies as $cs)
                     @php
                         $rp = $cs->rental_profile;
@@ -244,7 +244,8 @@
                             'segment' => $cs->segment,
                             'transmission' => $cs->transmission,
                             'capacity' => $cs->capacity,
-                            'founded_year' => $cs->founded_year,
+                            'fuel_type' => $cs->fuel_type,
+                            'model_year' => $cs->model_year,
                             'summary' => $cs->summary,
                             'image_url' => $cs->image_url,
                             'detail_url' => route('case-studies.show', $cs->slug),
@@ -265,7 +266,7 @@
                     @endphp
                     <article data-segment="{{ $cs->segment }}"
                              data-unit='@json($unitPayload)'
-                             class="case-study-card bg-white rounded-2xl border border-slate-200/75 overflow-hidden shadow-xs hover:shadow-md hover:-translate-y-0.5 hover:border-blue-200/80 transition-all duration-200 flex flex-col">
+                             class="case-study-card w-full md:w-[calc(50%-0.75rem)] lg:w-[calc((100%-3rem)/3)] bg-white rounded-2xl border border-slate-200/75 overflow-hidden shadow-xs hover:shadow-md hover:-translate-y-0.5 hover:border-blue-200/80 transition-all duration-200 flex flex-col">
                         <!-- Area Foto Bersih Berlatar Putih + Badge 24 Jam / BBM & Rekomendasi -->
                         <div class="bg-white px-4 pt-4 pb-2">
                             <div class="flex items-center justify-between gap-2 mb-2.5">
@@ -278,7 +279,7 @@
                                 </span>
                             </div>
 
-                            <a href="{{ route('case-studies.show', $cs->slug) }}" class="flex items-center justify-center w-full h-44 sm:h-48 rounded-xl bg-white overflow-hidden">
+                            <a href="{{ route('case-studies.show', $cs->slug) }}" class="card-detail-link flex items-center justify-center w-full h-44 sm:h-48 rounded-xl bg-white overflow-hidden">
                                 <img src="{{ $cs->image_url }}"
                                      alt="{{ $cs->name }}"
                                      loading="lazy"
@@ -289,15 +290,15 @@
                         </div>
 
                         <div class="px-5 pb-5 pt-2 flex-1 flex flex-col">
-                            <!-- Nama Model & Pabrikan -->
+                            <!-- Nama Model & Pabrikan + Tahun Unit Valid -->
                             <h3 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-snug">
-                                <a href="{{ route('case-studies.show', $cs->slug) }}" class="hover:text-blue-600 transition">
+                                <a href="{{ route('case-studies.show', $cs->slug) }}" class="card-detail-link hover:text-blue-600 transition">
                                     {{ $cs->name }}
                                 </a>
                             </h3>
 
                             <p class="text-[11px] text-slate-500 mt-1 mb-2.5">
-                                Pabrikan: <span class="font-semibold text-slate-700">{{ $cs->brand ?: $cs->founder }}</span> &bull; Tahun: <span class="font-semibold text-slate-700">{{ $cs->founded_year }}</span>
+                                Pabrikan: <span class="font-semibold text-slate-700">{{ $cs->brand ?: $cs->founder }}</span> &bull; Tahun Unit: <span class="font-semibold text-slate-700">{{ $cs->model_year }}</span>
                             </p>
 
                             <p class="text-xs text-slate-600 leading-relaxed line-clamp-2 flex-1">
@@ -323,7 +324,7 @@
                             <!-- 1 Tombol Aksi: Detail Unit -->
                             <div class="mt-3.5">
                                 <a href="{{ route('case-studies.show', $cs->slug) }}"
-                                   class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-xs transition">
+                                   class="card-detail-link w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-xs transition">
                                     <span>Detail Unit</span>
                                     <span aria-hidden="true">&rarr;</span>
                                 </a>
@@ -331,7 +332,7 @@
                         </div>
                     </article>
                 @empty
-                    <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300/90 py-12 px-6 text-center shadow-xs">
+                    <div class="w-full bg-white rounded-2xl border border-dashed border-slate-300/90 py-12 px-6 text-center shadow-xs">
                         <div class="w-11 h-11 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         </div>
@@ -1276,6 +1277,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const valEl = card.querySelector('.card-price-value');
             if (labelEl) labelEl.textContent = meta.cardLabel;
             if (valEl) valEl.textContent = formatRupiah(unit[meta.priceKey]);
+
+            const targetUrl = activePackage === 'self_drive'
+                ? unit.detail_url
+                : `${unit.detail_url}?paket=${encodeURIComponent(activePackage)}`;
+            card.querySelectorAll('.card-detail-link').forEach((link) => {
+                link.setAttribute('href', targetUrl);
+            });
         });
     }
 
@@ -1316,9 +1324,14 @@ document.addEventListener('DOMContentLoaded', () => {
         cards.forEach((card) => {
             const unit = getUnitFromCard(card) || {};
             const cardSeg = card.dataset.segment || unit.segment || '';
+            const fuelText = (unit.fuel_type || '').toLowerCase();
+            const isHybridOrEv = cardSeg === 'EV / Hybrid'
+                || cardSeg === 'SUV / Hybrid'
+                || fuelText.includes('hybrid')
+                || fuelText.includes('listrik');
             const matchSeg = currentSegment === 'Semua'
                 || cardSeg === currentSegment
-                || (currentSegment === 'SUV / Hybrid' && (cardSeg === 'EV / Hybrid' || cardSeg === 'SUV / Hybrid'));
+                || (currentSegment === 'SUV / Hybrid' && isHybridOrEv);
 
             const haystack = `${unit.name || ''} ${unit.brand || ''} ${cardSeg} ${unit.summary || ''} ${unit.transmission || ''}`.toLowerCase();
             const matchKeyword = keyword === '' || haystack.includes(keyword);
@@ -1394,6 +1407,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const initialSegment = @json($activeSegment);
+    const initialPackage = @json($activePackage ?? 'self_drive');
+    if (initialPackage && initialPackage !== 'self_drive') {
+        setActivePackage(initialPackage);
+    }
     if (initialSegment && initialSegment !== 'Semua') {
         filterSegment(initialSegment);
     }

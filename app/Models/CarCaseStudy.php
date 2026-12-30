@@ -7,12 +7,21 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\DB;
 
 class CarCaseStudy extends Model
 {
     use HasFactory;
+
+    public const CATALOG_SEGMENTS = [
+        'Semua',
+        'MPV / Keluarga',
+        'City Car',
+        'SUV',
+        'SUV / Hybrid',
+    ];
 
     public const DB_MEDIA_MARKER = '__db_media__';
 
@@ -41,6 +50,7 @@ class CarCaseStudy extends Model
         'summary',
         'founder',
         'founded_year',
+        'production_year',
         'history_founding',
         'history_evolution',
         'tech_transmission',
@@ -53,6 +63,7 @@ class CarCaseStudy extends Model
         'featured_image',
         'author_name',
         'is_featured',
+        'sort_order',
         'status',
         'views_count',
         'published_at',
@@ -64,6 +75,8 @@ class CarCaseStudy extends Model
             'pros' => 'array',
             'cons' => 'array',
             'is_featured' => 'boolean',
+            'sort_order' => 'integer',
+            'production_year' => 'integer',
             'rating' => 'float',
             'price_self_drive' => 'integer',
             'price_driver_bbm' => 'integer',
@@ -90,6 +103,11 @@ class CarCaseStudy extends Model
     public function pageViews(): MorphMany
     {
         return $this->morphMany(PageView::class, 'viewable');
+    }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
     }
 
     public function getImageUrlAttribute(): string
@@ -138,6 +156,115 @@ class CarCaseStudy extends Model
     public function scopePublished($query)
     {
         return $query->where('status', 'published');
+    }
+
+    public function scopeOrderedForCatalog($query)
+    {
+        return $query
+            ->orderByRaw('CASE WHEN sort_order IS NULL OR sort_order = 0 THEN 999 ELSE sort_order END ASC')
+            ->orderByDesc('is_featured')
+            ->orderByDesc('views_count')
+            ->orderBy('id');
+    }
+
+    public function scopeFilterCatalog($query, string $segment = 'Semua', string $search = '', string $transmission = 'all')
+    {
+        $segment = trim($segment);
+        if ($segment !== '' && $segment !== 'Semua') {
+            if ($segment === 'SUV / Hybrid' || $segment === 'EV / Hybrid') {
+                $query->where(function ($q) {
+                    $q->whereIn('segment', ['EV / Hybrid', 'SUV / Hybrid'])
+                        ->orWhere('fuel_type', 'like', '%Hybrid%')
+                        ->orWhere('fuel_type', 'like', '%Listrik%');
+                });
+            } else {
+                $query->where('segment', $segment);
+            }
+        }
+
+        $search = trim($search);
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('brand', 'like', "%{$search}%")
+                    ->orWhere('segment', 'like', "%{$search}%")
+                    ->orWhere('summary', 'like', "%{$search}%")
+                    ->orWhere('transmission', 'like', "%{$search}%");
+            });
+        }
+
+        $transmission = strtolower(trim($transmission));
+        if ($transmission === 'manual') {
+            $query->where(function ($q) {
+                $q->where('transmission', 'like', '%Manual%')
+                    ->orWhere('transmission', 'like', '%M/T%')
+                    ->orWhere('transmission', 'like', '%MT%');
+            });
+        } elseif ($transmission === 'auto') {
+            $query->where(function ($q) {
+                $q->where('transmission', 'like', '%CVT%')
+                    ->orWhere('transmission', 'like', '%A/T%')
+                    ->orWhere('transmission', 'like', '%AT%')
+                    ->orWhere('transmission', 'like', '%Automatic%')
+                    ->orWhere('transmission', 'like', '%Matic%')
+                    ->orWhere('transmission', 'like', '%Single-Speed%');
+            });
+        }
+
+        return $query;
+    }
+
+    /**
+     * Tahun produksi / model unit sewa yang valid (terpisah dari tahun berdiri pabrikan seperti 1870/1937/1948/1967).
+     */
+    public function getModelYearAttribute(): int
+    {
+        $prod = (int) ($this->production_year ?? 0);
+        if ($prod >= 1995 && $prod <= 2030) {
+            return $prod;
+        }
+
+        if (preg_match('/\b(199\d|20[0-2]\d|2030)\b/', (string) $this->name, $m)) {
+            return (int) $m[1];
+        }
+
+        $founded = is_numeric($this->founded_year) ? (int) $this->founded_year : 0;
+        if ($founded >= 1995 && $founded <= 2030) {
+            return $founded;
+        }
+
+        $nameLower = strtolower((string) $this->name);
+        if (str_contains($nameLower, 'zenix') || str_contains($nameLower, 'veloz hybrid')) {
+            return 2025;
+        }
+        if (str_contains($nameLower, 'reborn') || str_contains($nameLower, 'commuter')) {
+            return 2023;
+        }
+
+        return 2024;
+    }
+
+    /**
+     * Tahun berdiri pabrikan yang bersih untuk bagian Sejarah & Asal-usul Pabrikan.
+     */
+    public function getManufacturerFoundedYearAttribute(): string
+    {
+        $raw = trim((string) ($this->founded_year ?? ''));
+        if ($raw !== '' && is_numeric($raw) && (int) $raw >= 1850 && (int) $raw <= 2010) {
+            return $raw;
+        }
+
+        $brandLower = strtolower((string) $this->brand);
+
+        return match (true) {
+            str_contains($brandLower, 'toyota') => '1937',
+            str_contains($brandLower, 'honda') => '1948',
+            str_contains($brandLower, 'mitsubishi') => '1870',
+            str_contains($brandLower, 'hyundai') => '1967',
+            str_contains($brandLower, 'suzuki') => '1909',
+            str_contains($brandLower, 'daihatsu') => '1907',
+            default => $raw ?: '1937',
+        };
     }
 
     /**

@@ -19,6 +19,7 @@ class CaseStudyController extends Controller
         'MPV / Keluarga',
         'City Car',
         'SUV',
+        'SUV / Hybrid',
         'EV / Hybrid',
     ];
 
@@ -31,7 +32,7 @@ class CaseStudyController extends Controller
         $query = CarCaseStudy::select([
             'id', 'category_id', 'name', 'slug', 'brand', 'segment', 'transmission',
             'capacity', 'rating', 'price_self_drive', 'price_driver_bbm', 'price_weekly_day',
-            'founder', 'founded_year', CarCaseStudy::lightweightImageSelect(),
+            'founder', 'founded_year', 'production_year', 'sort_order', CarCaseStudy::lightweightImageSelect(),
             'is_featured', 'status', 'views_count', 'updated_at',
         ])->with('category:id,name');
 
@@ -166,6 +167,8 @@ class CaseStudyController extends Controller
             'summary' => ['required', 'string', 'max:1000'],
             'founder' => ['required', 'string', 'max:120'],
             'founded_year' => ['required', 'string', 'max:20'],
+            'production_year' => ['nullable', 'integer', 'min:1995', 'max:2030'],
+            'sort_order' => ['nullable', 'integer', 'min:1', 'max:999'],
             'history_founding' => ['required', 'string'],
             'history_evolution' => ['required', 'string'],
             'tech_transmission' => ['required', 'string'],
@@ -240,6 +243,9 @@ class CaseStudyController extends Controller
             'summary' => $validated['summary'],
             'founder' => $validated['founder'],
             'founded_year' => $validated['founded_year'],
+            'production_year' => filled($validated['production_year'] ?? null)
+                ? (int) $validated['production_year']
+                : (preg_match('/\b(199\d|20[0-2]\d|2030)\b/', (string) $validated['name'], $ym) ? (int) $ym[1] : ($existing?->production_year ?: (int) now()->year)),
             'history_founding' => $validated['history_founding'],
             'history_evolution' => $validated['history_evolution'],
             'tech_transmission' => $validated['tech_transmission'],
@@ -252,6 +258,9 @@ class CaseStudyController extends Controller
             'author_name' => $validated['author_name'],
             'status' => $status,
             'is_featured' => $request->boolean('is_featured'),
+            'sort_order' => filled($validated['sort_order'] ?? null)
+                ? (int) $validated['sort_order']
+                : ($existing?->sort_order ?? 100),
             'published_at' => $publishedAt,
         ];
     }

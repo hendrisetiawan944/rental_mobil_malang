@@ -169,6 +169,23 @@
                             </select>
                         </div>
 
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="cs-production-year" class="block text-[11px] font-semibold text-slate-500 mb-1">Tahun Unit / Produksi</label>
+                                <input type="number" min="1995" max="2030" id="cs-production-year" name="production_year"
+                                       value="{{ old('production_year', $caseStudy->production_year ?: $caseStudy->model_year) }}"
+                                       placeholder="Contoh: 2024"
+                                       class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="cs-sort-order" class="block text-[11px] font-semibold text-slate-500 mb-1">Urutan Tampil Katalog</label>
+                                <input type="number" min="1" max="999" id="cs-sort-order" name="sort_order"
+                                       value="{{ old('sort_order', $caseStudy->sort_order ?? 100) }}"
+                                       placeholder="1 - 100"
+                                       class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 outline-none">
+                            </div>
+                        </div>
+
                         <div>
                             <label for="cs-rating" class="block text-[11px] font-semibold text-slate-500 mb-1">Rating Studi Kasus (1–5)</label>
                             <input type="number" step="0.1" min="1" max="5" id="cs-rating" name="rating" value="{{ old('rating', $caseStudy->rating) }}" required
@@ -262,7 +279,7 @@
                         </div>
 
                         <div>
-                            <label for="cs-founded-year" class="block text-[11px] font-semibold text-slate-500 mb-1">Tahun Berdiri</label>
+                            <label for="cs-founded-year" class="block text-[11px] font-semibold text-slate-500 mb-1">Tahun Berdiri Pabrikan</label>
                             <input type="text" id="cs-founded-year" name="founded_year" value="{{ old('founded_year', $caseStudy->founded_year) }}" required
                                    placeholder="Contoh: 1937"
                                    class="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 outline-none transition">

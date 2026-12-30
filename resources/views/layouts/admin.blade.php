@@ -50,6 +50,40 @@
                     STUDI KASUS MOBIL
                 </a>
 
+                <!-- Grup Transaksi & Invoice -->
+                @php
+                    $isBookingSection = request()->routeIs('admin.bookings.*');
+                @endphp
+                <div class="pt-1">
+                    <div class="rounded-xl {{ $isBookingSection ? 'bg-slate-800/60 pb-2' : '' }}">
+                        <div class="flex items-center justify-between px-3.5 py-2.5 text-xs font-bold tracking-wide {{ $isBookingSection ? 'text-white' : 'text-slate-400' }}">
+                            <span class="flex items-center gap-3">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                                TRANSAKSI &amp; INVOICE
+                            </span>
+                            @if(($pendingBookingsCount ?? 0) > 0)
+                                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                                    {{ $pendingBookingsCount }}
+                                </span>
+                            @endif
+                        </div>
+                        <div class="px-2 space-y-1">
+                            <a href="{{ route('admin.bookings.index') }}"
+                               class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] transition-colors duration-150 {{ $isBookingSection ? 'bg-blue-600 text-white font-semibold shadow-xs' : 'text-slate-400 hover:text-white hover:bg-slate-800/80' }}">
+                                <span class="flex items-center gap-2.5">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $isBookingSection ? 'bg-white' : 'bg-slate-500' }}"></span>
+                                    Daftar Pesanan
+                                </span>
+                                @if(($pendingBookingsCount ?? 0) > 0)
+                                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold {{ $isBookingSection ? 'bg-white/20 text-white' : 'bg-amber-500/20 text-amber-300' }}">
+                                        {{ $pendingBookingsCount }}
+                                    </span>
+                                @endif
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Grup Manajemen Konten -->
                 @php
                     $isContentSection = request()->routeIs('admin.posts.*') || request()->routeIs('admin.taxonomy.*');

@@ -76,7 +76,7 @@
                                     <img src="{{ $cs->image_url }}" alt="{{ $cs->name }}" class="w-16 h-11 rounded-lg object-cover border border-slate-200 shrink-0">
                                     <div>
                                         <a href="{{ route('admin.case-studies.edit', $cs) }}" class="font-bold text-slate-900 hover:text-blue-600">{{ $cs->name }}</a>
-                                        <p class="text-xs text-slate-500">{{ $cs->brand }} &bull; &#9733; {{ number_format($cs->rating, 1) }}
+                                        <p class="text-xs text-slate-500">{{ $cs->brand }} &bull; Tahun Unit {{ $cs->model_year }} &bull; &#9733; {{ number_format($cs->rating, 1) }}
                                             @if($cs->is_featured)
                                                 <span class="ml-1 text-blue-600 font-semibold">&bull; Unggulan</span>
                                             @endif

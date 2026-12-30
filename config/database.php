@@ -3,6 +3,25 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+$mysqlSslCa = (static function (): ?string {
+    $configured = env('MYSQL_ATTR_SSL_CA');
+
+    if ($configured !== null) {
+        $configured = trim((string) $configured);
+
+        return ($configured !== '' && is_file($configured)) ? $configured : null;
+    }
+
+    $host = strtolower(trim((string) env('DB_HOST', '127.0.0.1')));
+    if (in_array($host, ['', '127.0.0.1', 'localhost', '::1'], true)) {
+        return null;
+    }
+
+    $defaultCaBundle = '/etc/ssl/certs/ca-certificates.crt';
+
+    return is_file($defaultCaBundle) ? $defaultCaBundle : null;
+})();
+
 return [
 
     /*
@@ -60,7 +79,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA', '/etc/ssl/certs/ca-certificates.crt'),
+                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => $mysqlSslCa,
             ]) : [],
         ],
 
@@ -80,7 +99,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA', '/etc/ssl/certs/ca-certificates.crt'),
+                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => $mysqlSslCa,
             ]) : [],
         ],
 

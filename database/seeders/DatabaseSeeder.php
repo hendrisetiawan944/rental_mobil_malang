@@ -540,7 +540,10 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 8. Seeder 3 Berita & 3 Artikel Otomotif Terpercaya (idempoten)
+        // 8. Seeder 12 Katalog Armada Standar (idempoten, aman untuk MySQL lokal & TiDB Cloud)
+        $this->call(FleetCatalogSeeder::class);
+
+        // 9. Seeder 3 Berita & 3 Artikel Otomotif Terpercaya (idempoten)
         $this->call(NewsAndArticleSeeder::class);
     }
 }

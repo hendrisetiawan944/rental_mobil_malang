@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
 use App\Models\CarCaseStudy;
 use App\Models\Post;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class MediaController extends Controller
 {
@@ -32,6 +34,68 @@ class MediaController extends Controller
             '/images/posts/malang-road.jpg',
             'post:' . $id . ':' . ($record?->updated_at?->timestamp ?? 0)
         );
+    }
+
+    public function bookingDocument(Request $request, Booking $booking, string $type): Response|RedirectResponse|BinaryFileResponse
+    {
+        abort_unless(in_array($type, ['identity', 'payment'], true), 404);
+
+        $raw = $type === 'identity'
+            ? $booking->identity_document_path
+            : $booking->payment_proof_path;
+
+        if (! $raw) {
+            abort(404);
+        }
+
+        $trimmed = trim($raw);
+
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) {
+            return redirect()->away($trimmed);
+        }
+
+        if (str_starts_with($trimmed, 'data:')) {
+            $commaPos = strpos($trimmed, ',');
+            if ($commaPos !== false) {
+                $header = substr($trimmed, 5, $commaPos - 5);
+                $semiPos = strpos($header, ';');
+                $mime = strtolower(trim($semiPos !== false ? substr($header, 0, $semiPos) : $header));
+                $allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
+                if (! in_array($mime, $allowedMimes, true)) {
+                    $mime = 'application/octet-stream';
+                } elseif ($mime === 'image/jpg') {
+                    $mime = 'image/jpeg';
+                }
+
+                $binary = base64_decode(substr($trimmed, $commaPos + 1), true);
+                if ($binary !== false && $binary !== '') {
+                    return response($binary, 200, [
+                        'Content-Type' => $mime,
+                        'Cache-Control' => 'private, max-age=3600',
+                    ]);
+                }
+            }
+
+            abort(404);
+        }
+
+        if (str_starts_with($trimmed, 'private/')) {
+            $fullPath = storage_path('app/' . ltrim($trimmed, '/'));
+            if (is_file($fullPath)) {
+                return response()->file($fullPath, [
+                    'Cache-Control' => 'private, max-age=3600',
+                ]);
+            }
+        }
+
+        $publicFullPath = public_path(ltrim($trimmed, '/'));
+        if (is_file($publicFullPath)) {
+            return response()->file($publicFullPath, [
+                'Cache-Control' => 'private, max-age=3600',
+            ]);
+        }
+
+        abort(404);
     }
 
     protected function serveImage(Request $request, ?string $raw, string $fallback, string $etagSeed): Response|RedirectResponse

@@ -13,10 +13,41 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @include('partials.vite-or-cdn', ['includePublicNav' => true])
+    <style>
+        @media print {
+            .no-print, header, footer {
+                display: none !important;
+            }
+            body {
+                background: #ffffff !important;
+            }
+        }
+    </style>
 </head>
-<body data-page-type="public" class="bg-[#F8FAFC] text-slate-800 antialiased flex flex-col min-h-screen">
+<body data-page-type="public" class="bg-[#F4F7FB] text-slate-800 antialiased flex flex-col min-h-screen">
+    <!-- Top Info Bar Gelap Tipis (Konsisten di Seluruh Halaman & Alur Booking) -->
+    <div class="no-print bg-[#182235] text-slate-200 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] sm:text-xs font-medium">
+            <span class="inline-flex items-center gap-1.5 text-slate-100">
+                <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+                <span>Platform Sewa Mobil &amp; Edukasi Otomotif Terbaik di Malang Raya</span>
+            </span>
+            <span class="hidden sm:inline text-slate-500" aria-hidden="true">&bull;</span>
+            <a href="https://wa.me/6283866123474" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 text-slate-200 hover:text-white transition">
+                <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                <span>Hubungi Kami: <strong class="font-semibold text-white">0838-6612-3474</strong></span>
+            </a>
+            <span class="hidden md:inline text-slate-500" aria-hidden="true">&bull;</span>
+            <span class="hidden md:inline-flex items-center gap-1.5 text-slate-200">
+                <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <span>Rating <strong class="font-semibold text-white">4.9/5</strong> (2,400+ Ulasan)</span>
+            </span>
+        </div>
+    </div>
+
     <!-- Navbar Atas -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/70">
+    <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/70">
         <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
             <div class="flex items-center justify-between h-[76px] gap-4">
                 <!-- Logo Brand Resmi Seragam (Kiri) -->
@@ -40,7 +71,7 @@
                     @php
                         $navItems = [
                             ['label' => 'Beranda', 'href' => route('home'), 'active' => request()->routeIs('home')],
-                            ['label' => 'Unit Mobil', 'href' => route('case-studies.index'), 'active' => request()->routeIs('case-studies.*')],
+                            ['label' => 'Unit Mobil', 'href' => route('case-studies.index'), 'active' => request()->routeIs('case-studies.*') || request()->routeIs('bookings.*')],
                             ['label' => 'Berita', 'href' => route('news.index'), 'active' => request()->routeIs('news.*')],
                             ['label' => 'Artikel', 'href' => route('articles.index'), 'active' => request()->routeIs('articles.*')],
                             ['label' => 'Hubungi Kami', 'href' => route('home') . '#hubungi-kami', 'active' => false],

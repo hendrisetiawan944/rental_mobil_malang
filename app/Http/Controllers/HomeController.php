@@ -14,30 +14,44 @@ use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public const SEGMENTS = [
-        'Semua',
-        'MPV / Keluarga',
-        'City Car',
-        'SUV',
-        'SUV / Hybrid',
+    public const SEGMENTS = CarCaseStudy::CATALOG_SEGMENTS;
+
+    public const PACKAGES = [
+        'self_drive' => [
+            'label' => 'Lepas Kunci',
+            'card_label' => 'Lepas Kunci / 24 Jam',
+            'price_key' => 'price_self_drive',
+        ],
+        'driver_bbm' => [
+            'label' => '+ Driver & BBM',
+            'card_label' => '+ Driver & BBM / 12 Jam',
+            'price_key' => 'price_driver_bbm',
+        ],
+        'weekly' => [
+            'label' => 'Paket Mingguan',
+            'card_label' => 'Paket Mingguan / Hari (Hemat 15%)',
+            'price_key' => 'price_weekly_day',
+        ],
     ];
 
     public function index(Request $request): View
     {
-        $activeSegment = $request->query('segmen', 'Semua');
+        $activeSegment = (string) $request->query('segmen', 'Semua');
+        $activePackage = array_key_exists((string) $request->query('paket', 'self_drive'), self::PACKAGES)
+            ? (string) $request->query('paket', 'self_drive')
+            : 'self_drive';
 
         $payload = PublicCache::remember('home_page', [], 90, function () {
             $caseStudies = CarCaseStudy::select([
-                'id', 'name', 'slug', 'brand', 'segment', 'transmission', 'capacity', 'rating',
+                'id', 'name', 'slug', 'brand', 'segment', 'transmission', 'capacity', 'fuel_type', 'drivetrain', 'rating',
                 'price_self_drive', 'price_driver_bbm', 'price_weekly_day',
-                'founder', 'founded_year', 'summary', 'tech_fuel', 'tech_chassis', 'pros', 'cons',
+                'founder', 'founded_year', 'production_year', 'summary', 'tech_fuel', 'tech_chassis', 'pros', 'cons',
                 CarCaseStudy::lightweightImageSelect(),
-                'is_featured', 'views_count', 'updated_at',
+                'is_featured', 'sort_order', 'views_count', 'updated_at',
             ])
                 ->published()
-                ->orderByDesc('is_featured')
-                ->orderByDesc('views_count')
-                ->take(12)
+                ->orderedForCatalog()
+                ->take(24)
                 ->get();
 
             $postListColumns = [
@@ -64,6 +78,7 @@ class HomeController extends Controller
         return view('frontend.home', [
             'segments' => self::SEGMENTS,
             'activeSegment' => $activeSegment,
+            'activePackage' => $activePackage,
             'caseStudies' => $payload['caseStudies'],
             'latestNews' => $payload['latestNews'],
             'latestArticles' => $payload['latestArticles'],
@@ -74,42 +89,30 @@ class HomeController extends Controller
     {
         $segment = (string) $request->query('segmen', 'Semua');
         $search = trim((string) $request->query('q', ''));
+        $transmission = (string) $request->query('transmisi', 'all');
+        $activePackage = array_key_exists((string) $request->query('paket', 'self_drive'), self::PACKAGES)
+            ? (string) $request->query('paket', 'self_drive')
+            : 'self_drive';
         $page = max(1, (int) $request->query('page', 1));
         $ttl = $search === '' ? 90 : 60;
 
         $caseStudies = PublicCache::remember(
             'case_studies_index',
-            ['segmen' => $segment, 'q' => $search, 'page' => $page],
+            ['segmen' => $segment, 'q' => $search, 'transmisi' => $transmission, 'page' => $page],
             $ttl,
-            function () use ($segment, $search) {
-                $query = CarCaseStudy::select([
-                    'id', 'name', 'slug', 'segment', 'transmission',
-                    'capacity', 'rating', 'price_self_drive', 'price_driver_bbm', 'price_weekly_day',
-                    'founder', 'founded_year', 'summary',
+            function () use ($segment, $search, $transmission) {
+                return CarCaseStudy::select([
+                    'id', 'name', 'slug', 'brand', 'segment', 'transmission',
+                    'capacity', 'fuel_type', 'drivetrain', 'rating',
+                    'price_self_drive', 'price_driver_bbm', 'price_weekly_day',
+                    'founder', 'founded_year', 'production_year', 'summary', 'tech_fuel', 'tech_chassis',
                     CarCaseStudy::lightweightImageSelect(),
-                    'views_count', 'updated_at',
-                ])->published();
-
-                if ($segment !== 'Semua' && $segment !== '') {
-                    if ($segment === 'SUV / Hybrid' || $segment === 'EV / Hybrid') {
-                        $query->whereIn('segment', ['EV / Hybrid', 'SUV / Hybrid']);
-                    } else {
-                        $query->where('segment', $segment);
-                    }
-                }
-
-                if ($search !== '') {
-                    $query->where(function ($q) use ($search) {
-                        $q->where('name', 'like', "%{$search}%")
-                            ->orWhere('brand', 'like', "%{$search}%")
-                            ->orWhere('summary', 'like', "%{$search}%")
-                            ->orWhere('transmission', 'like', "%{$search}%");
-                    });
-                }
-
-                return $query->orderByDesc('is_featured')
-                    ->orderByDesc('views_count')
-                    ->paginate(9);
+                    'is_featured', 'sort_order', 'views_count', 'updated_at',
+                ])
+                    ->published()
+                    ->filterCatalog($segment, $search, $transmission)
+                    ->orderedForCatalog()
+                    ->paginate(12);
             }
         );
 
@@ -117,7 +120,10 @@ class HomeController extends Controller
 
         return view('frontend.case-studies.index', [
             'segments' => self::SEGMENTS,
+            'packages' => self::PACKAGES,
             'activeSegment' => $segment,
+            'activePackage' => $activePackage,
+            'activeTransmission' => $transmission,
             'search' => $search,
             'caseStudies' => $caseStudies,
         ]);
