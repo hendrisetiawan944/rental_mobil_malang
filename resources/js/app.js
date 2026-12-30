@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Muat Chart.js secara dinamis HANYA di halaman Dashboard Admin
-    if (document.getElementById('trafficTrendChart')) {
+    if (document.getElementById('rentalTrendChart') || document.getElementById('trafficTrendChart')) {
         import('chart.js/auto').then(({ default: Chart }) => {
             window.Chart = Chart;
             window.dispatchEvent(new Event('chartjs:ready'));

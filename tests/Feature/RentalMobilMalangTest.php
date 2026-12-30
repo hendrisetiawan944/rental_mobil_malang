@@ -172,15 +172,32 @@ class RentalMobilMalangTest extends TestCase
 
         $this->get('/backoffice/dashboard')
             ->assertOk()
-            ->assertSee('Total Studi Kasus')
-            ->assertSee('Tren Pembaca')
-            ->assertSee('Top Studi Kasus Terpopuler')
-            ->assertSee('Aktivitas Konten Terbaru');
+            ->assertSee('Dashboard Operasional &amp; Rental', false)
+            ->assertSee('Total Pendapatan Sewa')
+            ->assertSee('Utilisasi &amp; Status Armada', false)
+            ->assertSee('Menunggu Verifikasi DP')
+            ->assertSee('Jadwal Serah Terima Hari Ini')
+            ->assertSee('Tren Pendapatan &amp; Utilisasi Armada', false)
+            ->assertSee('Armada Terlaris &amp; Paling Diminati', false)
+            ->assertSee('Aktivitas Operasional &amp; Transaksi Terbaru', false)
+            ->assertSee('Kategori &amp; Segmen Armada Terpopuler', false);
 
         foreach (['today', '7d', '30d', '6m', '1y'] as $range) {
             $this->getJson('/backoffice/dashboard/chart-data?range=' . $range)
                 ->assertOk()
-                ->assertJsonStructure(['range', 'labels', 'values', 'peak_value', 'peak_label', 'avg_read_time']);
+                ->assertJsonStructure([
+                    'range',
+                    'labels',
+                    'values',
+                    'revenue_values',
+                    'utilization_values',
+                    'total_revenue',
+                    'total_bookings',
+                    'peak_value',
+                    'peak_label',
+                    'avg_duration_label',
+                    'avg_read_time',
+                ]);
         }
     }
 
