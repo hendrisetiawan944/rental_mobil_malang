@@ -36,13 +36,17 @@ class MediaController extends Controller
         );
     }
 
-    public function bookingDocument(Request $request, Booking $booking, string $type): Response|RedirectResponse|BinaryFileResponse
+    public function bookingDocument(Request $request, string $booking, string $type): Response|RedirectResponse|BinaryFileResponse
     {
         abort_unless(in_array($type, ['identity', 'payment'], true), 404);
 
-        $raw = $type === 'identity'
-            ? $booking->identity_document_path
-            : $booking->payment_proof_path;
+        $column = $type === 'identity' ? 'identity_document_path' : 'payment_proof_path';
+        $record = Booking::query()
+            ->select(['id', 'booking_code', $column])
+            ->where('booking_code', $booking)
+            ->firstOrFail();
+
+        $raw = $record->{$column};
 
         if (! $raw) {
             abort(404);

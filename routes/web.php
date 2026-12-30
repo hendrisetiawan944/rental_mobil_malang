@@ -18,19 +18,19 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/media/case-study/{id}', [MediaController::class, 'caseStudy'])->whereNumber('id')->name('media.case-study');
 Route::get('/media/post/{id}', [MediaController::class, 'post'])->whereNumber('id')->name('media.post');
-Route::get('/media/booking/{booking:booking_code}/{type}', [MediaController::class, 'bookingDocument'])->whereIn('type', ['identity', 'payment'])->name('media.booking-document');
+Route::get('/media/booking/{booking}/{type}', [MediaController::class, 'bookingDocument'])->whereIn('type', ['identity', 'payment'])->name('media.booking-document');
 Route::get('/unit-mobil', [HomeController::class, 'caseStudies'])->name('case-studies.index');
 Route::get('/unit-mobil/{slug}', [HomeController::class, 'showCaseStudy'])->name('case-studies.show');
 
 // Alur Sewa & Booking 4 Langkah
 Route::post('/booking', [BookingController::class, 'store'])->name('bookings.store');
-Route::get('/booking/{booking:booking_code}/pembayaran', [BookingController::class, 'payment'])->name('bookings.payment');
-Route::post('/booking/{booking:booking_code}/pembayaran', [BookingController::class, 'submitPayment'])->name('bookings.payment.submit');
-Route::get('/booking/{booking:booking_code}/verifikasi', [BookingController::class, 'verification'])->name('bookings.verification');
-Route::get('/booking/{booking:booking_code}/status', [BookingController::class, 'status'])->name('bookings.status');
-Route::get('/booking/{booking:booking_code}/e-tiket', [BookingController::class, 'ticket'])->name('bookings.ticket');
-Route::get('/booking/{booking:booking_code}/e-tiket/cetak', [BookingController::class, 'ticketPrint'])->name('bookings.ticket.print');
-Route::get('/booking/{booking:booking_code}/invoice', [BookingController::class, 'invoice'])->name('bookings.invoice');
+Route::get('/booking/{booking}/pembayaran', [BookingController::class, 'payment'])->name('bookings.payment');
+Route::post('/booking/{booking}/pembayaran', [BookingController::class, 'submitPayment'])->name('bookings.payment.submit');
+Route::get('/booking/{booking}/verifikasi', [BookingController::class, 'verification'])->name('bookings.verification');
+Route::get('/booking/{booking}/status', [BookingController::class, 'status'])->name('bookings.status');
+Route::get('/booking/{booking}/e-tiket', [BookingController::class, 'ticket'])->name('bookings.ticket');
+Route::get('/booking/{booking}/e-tiket/cetak', [BookingController::class, 'ticketPrint'])->name('bookings.ticket.print');
+Route::get('/booking/{booking}/invoice', [BookingController::class, 'invoice'])->name('bookings.invoice');
 
 // Redirect permanen (301) dari URL lama /studi-kasus ke /unit-mobil agar link lama tetap aman
 Route::get('/studi-kasus', function (\Illuminate\Http\Request $request) {

@@ -83,17 +83,25 @@ class BookingFlowTest extends TestCase
         $this->get(route('bookings.ticket.print', $booking->booking_code))
             ->assertRedirect(route('bookings.payment', $booking->booking_code));
 
-        // 2. Langkah 2: Halaman Pembayaran DP 50% & Invoice
-        $this->get(route('bookings.payment', $booking->booking_code))
-            ->assertOk()
+        // Simulasikan foto unit & dokumen base64 berukuran besar di TiDB/MySQL -> HTML harus tetap ringan (<150 KB) tanpa inline base64
+        $largeBase64 = 'data:image/jpeg;base64,' . str_repeat('A', 400000);
+        $car->update(['featured_image' => $largeBase64]);
+        $booking->update(['identity_document_path' => $largeBase64]);
+
+        // 2. Langkah 2: Halaman Pembayaran DP 50% & Invoice (tanpa payload base64 inline)
+        $paymentRes = $this->get(route('bookings.payment', $booking->booking_code));
+        $paymentRes->assertOk()
             ->assertSee('Booking Berhasil Diajukan!')
             ->assertSee('1. Instruksi Pembayaran DP 50%')
             ->assertSee('Rp 677.500')
             ->assertSee('Salin No. Rek')
             ->assertSee('Klik untuk memilih file atau seret file ke sini')
+            ->assertDontSee('data:image/', false)
+            ->assertDontSee('data:application/pdf', false)
             ->assertDontSee('Periumpang')
             ->assertDontSee('Berlain')
             ->assertDontSee('Salin No. Rok');
+        $this->assertLessThan(150000, strlen((string) $paymentRes->getContent()));
 
         $this->get(route('bookings.invoice', $booking->booking_code))
             ->assertOk()
@@ -126,16 +134,19 @@ class BookingFlowTest extends TestCase
         $this->get(route('bookings.payment', $booking->booking_code))
             ->assertRedirect(route('bookings.verification', $booking->booking_code));
 
-        // 3. Langkah 3: Halaman Verifikasi Admin & Polling JSON
-        $this->get(route('bookings.verification', $booking->booking_code))
-            ->assertOk()
+        // 3. Langkah 3: Halaman Verifikasi Admin & Polling JSON (tanpa base64 inline)
+        $verifyRes = $this->get(route('bookings.verification', $booking->booking_code));
+        $verifyRes->assertOk()
             ->assertSee('Status Pemeriksaan Admin (Real-Time)')
             ->assertSee('Dokumen & Bukti yang Telah Diunggah')
             ->assertSee('Refresh Status')
             ->assertSee('Pending validasi')
             ->assertSee('Setoran saat pickup')
+            ->assertDontSee('data:image/', false)
+            ->assertDontSee('data:application/pdf', false)
             ->assertDontSee('Pending validakoo')
             ->assertDontSee('Setaltan pada pockup');
+        $this->assertLessThan(150000, strlen((string) $verifyRes->getContent()));
 
         $this->getJson(route('bookings.status', $booking->booking_code))
             ->assertOk()
@@ -199,16 +210,19 @@ class BookingFlowTest extends TestCase
         $this->get(route('bookings.verification', $booking->booking_code))
             ->assertRedirect(route('bookings.ticket', $booking->booking_code));
 
-        // 4. Langkah 4: Halaman E-Tiket Resmi & Cetak Voucher PDF
-        $this->get(route('bookings.ticket', $booking->booking_code))
-            ->assertOk()
+        // 4. Langkah 4: Halaman E-Tiket Resmi & Cetak Voucher PDF (tanpa base64 inline & SVG ringan)
+        $ticketRes = $this->get(route('bookings.ticket', $booking->booking_code));
+        $ticketRes->assertOk()
             ->assertSee('Verifikasi Selesai & Booking Terkonfirmasi!')
             ->assertSee('E-Tiket Resmi / Voucher Serah Terima')
             ->assertSee('N 1412 AB')
             ->assertSee('Scan QR saat Serah Terima')
             ->assertSee('Jl. Soekarno Hatta No. 24, Lowokwaru, Kota Malang')
             ->assertSee('Unduh E-Tiket (PDF)')
-            ->assertSee('Cetak Voucher');
+            ->assertSee('Cetak Voucher')
+            ->assertDontSee('data:image/', false)
+            ->assertDontSee('data:application/pdf', false);
+        $this->assertLessThan(150000, strlen((string) $ticketRes->getContent()));
 
         $this->get(route('bookings.ticket.print', $booking->booking_code))
             ->assertOk()

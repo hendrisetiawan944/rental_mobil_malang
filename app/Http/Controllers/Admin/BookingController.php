@@ -16,7 +16,9 @@ class BookingController extends Controller
         $search = trim((string) $request->query('q', ''));
         $status = (string) $request->query('status', '');
 
-        $query = Booking::with('carCaseStudy:id,name,slug,segment,transmission,capacity,fuel_type,drivetrain,featured_image,updated_at');
+        $query = Booking::query()
+            ->select(Booking::lightweightColumns())
+            ->with(['carCaseStudy' => fn ($q) => $q->select(Booking::carLightweightColumns())]);
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
@@ -53,13 +55,19 @@ class BookingController extends Controller
         ]);
     }
 
-    public function show(Booking $booking): View
+    public function show(int $booking): View
     {
-        $booking->load(['carCaseStudy', 'verifier:id,name']);
+        $record = Booking::query()
+            ->select(Booking::lightweightColumns())
+            ->with([
+                'carCaseStudy' => fn ($q) => $q->select(Booking::carLightweightColumns()),
+                'verifier:id,name',
+            ])
+            ->findOrFail($booking);
 
         return view('admin.bookings.show', [
-            'booking' => $booking,
-            'car' => $booking->carCaseStudy,
+            'booking' => $record,
+            'car' => $record->carCaseStudy,
         ]);
     }
 

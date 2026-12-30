@@ -16,20 +16,20 @@ class TicketCodeSvg
         $quiet = 2;
         $total = $n + ($quiet * 2);
 
-        $rects = '';
+        $path = '';
         for ($y = 0; $y < $n; $y++) {
             for ($x = 0; $x < $n; $x++) {
                 if ($matrix[$y][$x] === 1) {
                     $rx = $x + $quiet;
                     $ry = $y + $quiet;
-                    $rects .= "<rect x=\"{$rx}\" y=\"{$ry}\" width=\"1\" height=\"1\"/>";
+                    $path .= "M{$rx} {$ry}h1v1h-1z";
                 }
             }
         }
 
         return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $total . ' ' . $total . '" width="' . $size . '" height="' . $size . '" shape-rendering="crispEdges" role="img" aria-label="QR Code ' . e($payload) . '">'
             . '<rect width="' . $total . '" height="' . $total . '" fill="#FFFFFF"/>'
-            . '<g fill="#0F172A">' . $rects . '</g>'
+            . '<path fill="#0F172A" d="' . $path . '"/>'
             . '</svg>';
     }
 

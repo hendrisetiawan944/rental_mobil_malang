@@ -7,10 +7,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class Booking extends Model
 {
     use HasFactory;
+
+    public const DB_MEDIA_MARKER = '__db_media__';
+
+    public const DB_PDF_MARKER = '__db_pdf__';
 
     public const BABY_SEAT_DAILY_FEE = 35000;
 
@@ -37,6 +42,11 @@ class Booking extends Model
             'account_raw' => '1440612345678',
             'account_holder' => 'PT RENTAL MOBIL MALANG',
         ],
+    ];
+
+    protected $hidden = [
+        'identity_document_path',
+        'payment_proof_path',
     ];
 
     protected $fillable = [
@@ -117,6 +127,90 @@ class Booking extends Model
     public function verifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    /**
+     * Daftar kolom ringan untuk render view & JSON tanpa menarik payload base64 LONGTEXT dari database.
+     *
+     * @return array<int, mixed>
+     */
+    public static function lightweightColumns(): array
+    {
+        return [
+            'id',
+            'booking_code',
+            'car_case_study_id',
+            'user_id',
+            'status',
+            'package_type',
+            'duration_days',
+            'start_date',
+            'pickup_time',
+            'end_date',
+            'return_time',
+            'pickup_location',
+            'addon_baby_seat',
+            'addon_out_of_zone',
+            'payment_method',
+            'customer_name',
+            'customer_whatsapp',
+            'customer_nik',
+            DB::raw("CASE WHEN identity_document_path LIKE 'data:application/pdf%' THEN '__db_pdf__' WHEN identity_document_path LIKE 'data:%' THEN '__db_media__' ELSE identity_document_path END as identity_document_path"),
+            'identity_document_name',
+            'daily_rate',
+            'base_rental_amount',
+            'delivery_fee',
+            'addons_amount',
+            'deposit_amount',
+            'total_amount',
+            'dp_amount',
+            'remaining_amount',
+            'payment_bank',
+            DB::raw("CASE WHEN payment_proof_path LIKE 'data:application/pdf%' THEN '__db_pdf__' WHEN payment_proof_path LIKE 'data:%' THEN '__db_media__' ELSE payment_proof_path END as payment_proof_path"),
+            'payment_proof_name',
+            'payment_submitted_at',
+            'payment_deadline_at',
+            'verification_checks',
+            'plate_number',
+            'verified_at',
+            'verified_by',
+            'rejection_reason',
+            'admin_notes',
+            'created_at',
+            'updated_at',
+        ];
+    }
+
+    /**
+     * Kolom minimum CarCaseStudy yang dibutuhkan tampilan alur booking (tanpa base64 featured_image).
+     *
+     * @return array<int, mixed>
+     */
+    public static function carLightweightColumns(): array
+    {
+        return [
+            'id',
+            'name',
+            'slug',
+            'brand',
+            'segment',
+            'transmission',
+            'capacity',
+            'fuel_type',
+            'drivetrain',
+            'production_year',
+            CarCaseStudy::lightweightImageSelect(),
+            'updated_at',
+        ];
+    }
+
+    public static function findLightweightByCode(string $bookingCode): self
+    {
+        return self::query()
+            ->select(self::lightweightColumns())
+            ->with(['carCaseStudy' => fn ($q) => $q->select(self::carLightweightColumns())])
+            ->where('booking_code', $bookingCode)
+            ->firstOrFail();
     }
 
     /**
@@ -296,7 +390,9 @@ class Booking extends Model
         $name = strtolower((string) ($this->payment_proof_name ?? ''));
         $path = strtolower((string) ($this->payment_proof_path ?? ''));
 
-        return str_ends_with($name, '.pdf') || str_starts_with($path, 'data:application/pdf');
+        return $path === self::DB_PDF_MARKER
+            || str_ends_with($name, '.pdf')
+            || str_starts_with($path, 'data:application/pdf');
     }
 
     public function getIsIdentityDocumentPdfAttribute(): bool
@@ -304,7 +400,9 @@ class Booking extends Model
         $name = strtolower((string) ($this->identity_document_name ?? ''));
         $path = strtolower((string) ($this->identity_document_path ?? ''));
 
-        return str_ends_with($name, '.pdf') || str_starts_with($path, 'data:application/pdf');
+        return $path === self::DB_PDF_MARKER
+            || str_ends_with($name, '.pdf')
+            || str_starts_with($path, 'data:application/pdf');
     }
 
     /**

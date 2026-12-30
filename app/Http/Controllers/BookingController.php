@@ -49,7 +49,13 @@ class BookingController extends Controller
             'identity_document.max' => 'Ukuran file dokumen KTP & SIM A maksimal 5 MB.',
         ]);
 
-        $car = CarCaseStudy::published()->findOrFail($validated['car_case_study_id']);
+        $car = CarCaseStudy::query()
+            ->select([
+                'id', 'name', 'slug', 'segment', 'price_self_drive', 'price_driver_bbm', 'price_weekly_day',
+                'tech_fuel', 'tech_chassis', 'pros', 'cons', 'rating', 'views_count',
+            ])
+            ->published()
+            ->findOrFail($validated['car_case_study_id']);
 
         $startDate = Carbon::parse($validated['start_date'])->startOfDay();
         $durationDays = (int) $validated['duration_days'];
@@ -128,9 +134,9 @@ class BookingController extends Controller
      * Langkah 2: Halaman Pembayaran DP 50%.
      * Guard: hanya boleh diakses saat status waiting_dp atau rejected.
      */
-    public function payment(Booking $booking): View|RedirectResponse
+    public function payment(string $booking): View|RedirectResponse
     {
-        $booking->load('carCaseStudy');
+        $booking = Booking::findLightweightByCode($booking);
 
         if (! $booking->status->canAccessPayment()) {
             return $this->redirectToCurrentStep(
@@ -150,8 +156,13 @@ class BookingController extends Controller
      * Langkah 2 -> Langkah 3:
      * Simpan bukti transfer DP 50% ke storage/Cloudinary, ubah status menjadi pending_verification, redirect ke Langkah 3.
      */
-    public function submitPayment(Request $request, Booking $booking): RedirectResponse
+    public function submitPayment(Request $request, string $booking): RedirectResponse
     {
+        $booking = Booking::query()
+            ->select(['id', 'booking_code', 'status'])
+            ->where('booking_code', $booking)
+            ->firstOrFail();
+
         if (! $booking->status->canAccessPayment()) {
             return $this->redirectToCurrentStep(
                 $booking,
@@ -190,9 +201,9 @@ class BookingController extends Controller
      * Langkah 3: Halaman Verifikasi Admin (Real-Time + Tombol Refresh Status).
      * Guard: hanya boleh diakses saat status pending_verification (cegah lompat dari Langkah 2 atau mundur dari Langkah 4).
      */
-    public function verification(Booking $booking): View|RedirectResponse
+    public function verification(string $booking): View|RedirectResponse
     {
-        $booking->load('carCaseStudy');
+        $booking = Booking::findLightweightByCode($booking);
 
         if (! $booking->status->canAccessVerification()) {
             $msg = $booking->status->canAccessPayment()
@@ -211,9 +222,9 @@ class BookingController extends Controller
     /**
      * Endpoint JSON untuk tombol "Refresh Status" & polling otomatis di Langkah 3.
      */
-    public function status(Booking $booking): JsonResponse
+    public function status(string $booking): JsonResponse
     {
-        $booking->load('carCaseStudy');
+        $booking = Booking::findLightweightByCode($booking);
         $status = $booking->status;
 
         return response()->json([
@@ -234,9 +245,9 @@ class BookingController extends Controller
      * Langkah 4: Halaman Serah Terima Armada / E-Tiket Resmi.
      * Guard: hanya boleh diakses setelah admin menyetujui (confirmed / completed).
      */
-    public function ticket(Booking $booking): View|RedirectResponse
+    public function ticket(string $booking): View|RedirectResponse
     {
-        $booking->load('carCaseStudy');
+        $booking = Booking::findLightweightByCode($booking);
 
         if (! $booking->status->canAccessTicket()) {
             $msg = $booking->status->canAccessVerification()
@@ -260,9 +271,9 @@ class BookingController extends Controller
     /**
      * Tampilan Invoice siap cetak / Unduh PDF (tersedia sejak Langkah 2).
      */
-    public function invoice(Booking $booking): View
+    public function invoice(string $booking): View
     {
-        $booking->load('carCaseStudy');
+        $booking = Booking::findLightweightByCode($booking);
 
         return view('frontend.bookings.invoice', [
             'booking' => $booking,
@@ -274,9 +285,9 @@ class BookingController extends Controller
     /**
      * Tampilan E-Tiket Resmi siap cetak / Unduh PDF (Guard: hanya jika terkonfirmasi).
      */
-    public function ticketPrint(Booking $booking): View|RedirectResponse
+    public function ticketPrint(string $booking): View|RedirectResponse
     {
-        $booking->load('carCaseStudy');
+        $booking = Booking::findLightweightByCode($booking);
 
         if (! $booking->status->canAccessTicket()) {
             return $this->redirectToCurrentStep(
