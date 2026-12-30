@@ -7,11 +7,14 @@ use App\Models\Booking;
 use App\Models\CarCaseStudy;
 use App\Support\BookingDocumentUploader;
 use App\Support\TicketCodeSvg;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class BookingController extends Controller
 {
@@ -134,23 +137,43 @@ class BookingController extends Controller
      * Langkah 2: Halaman Pembayaran DP 50%.
      * Guard: hanya boleh diakses saat status waiting_dp atau rejected.
      */
-    public function payment(string $booking): View|RedirectResponse
+    public function payment(string $booking): View|RedirectResponse|Response
     {
-        $booking = Booking::findLightweightByCode($booking);
-        $status = $booking->status ?? BookingStatus::WAITING_DP;
+        try {
+            $record = Booking::findLightweightByCode($booking);
+            $status = $record->status ?? BookingStatus::WAITING_DP;
 
-        if (! $status->canAccessPayment()) {
-            return $this->redirectToCurrentStep(
-                $booking,
-                'Status pesanan Anda sudah berada di tahap berikutnya.'
-            );
+            if (! $status->canAccessPayment()) {
+                return $this->redirectToCurrentStep(
+                    $record,
+                    'Status pesanan Anda sudah berada di tahap berikutnya.'
+                );
+            }
+
+            $html = view('frontend.bookings.payment', [
+                'booking' => $record,
+                'car' => $record->carCaseStudy,
+                'bankAccounts' => Booking::BANK_ACCOUNTS,
+            ])->render();
+
+            return response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
+        } catch (ModelNotFoundException|HttpExceptionInterface $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            report($e);
+
+            if (config('app.debug')) {
+                $file = str_replace(base_path() . DIRECTORY_SEPARATOR, '', $e->getFile());
+
+                return response(
+                    sprintf('%s @ %s:%d', $e->getMessage(), $file, $e->getLine()),
+                    500,
+                    ['Content-Type' => 'text/plain; charset=UTF-8']
+                );
+            }
+
+            throw $e;
         }
-
-        return view('frontend.bookings.payment', [
-            'booking' => $booking,
-            'car' => $booking->carCaseStudy,
-            'bankAccounts' => Booking::BANK_ACCOUNTS,
-        ]);
     }
 
     /**

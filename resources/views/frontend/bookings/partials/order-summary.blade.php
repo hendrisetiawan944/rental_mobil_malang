@@ -117,16 +117,16 @@
     <!-- Rincian Biaya -->
     <div class="space-y-2 text-xs pb-4 border-b border-slate-100">
         <div class="flex items-center justify-between text-slate-600">
-            <span>Sewa Armada ({{ $booking->duration_days }} Hari)</span>
-            <span class="font-bold text-slate-900">Rp {{ number_format($booking->base_rental_amount, 0, ',', '.') }}</span>
+            <span>Sewa Armada ({{ (int) ($booking->duration_days ?? 1) }} Hari)</span>
+            <span class="font-bold text-slate-900">Rp {{ number_format((int) ($booking->base_rental_amount ?? 0), 0, ',', '.') }}</span>
         </div>
         <div class="flex items-center justify-between text-slate-600">
             <span>Layanan Tambahan</span>
-            <span class="font-bold text-slate-900">Rp {{ number_format($booking->addons_amount, 0, ',', '.') }}</span>
+            <span class="font-bold text-slate-900">Rp {{ number_format((int) ($booking->addons_amount ?? 0), 0, ',', '.') }}</span>
         </div>
         <div class="flex items-center justify-between text-slate-600">
             <span>Jaminan Deposit</span>
-            <span class="font-bold text-slate-900">Rp {{ number_format($booking->deposit_amount, 0, ',', '.') }}</span>
+            <span class="font-bold text-slate-900">Rp {{ number_format((int) ($booking->deposit_amount ?? 0), 0, ',', '.') }}</span>
         </div>
     </div>
 
@@ -134,7 +134,7 @@
     <div class="space-y-2.5 text-xs">
         <div class="flex items-center justify-between">
             <span class="font-bold text-slate-800">Total Biaya</span>
-            <span class="text-sm font-extrabold text-slate-900">Rp {{ number_format($booking->total_amount, 0, ',', '.') }}</span>
+            <span class="text-sm font-extrabold text-slate-900">Rp {{ number_format((int) ($booking->total_amount ?? 0), 0, ',', '.') }}</span>
         </div>
 
         @if($mode === 'verification')
@@ -143,26 +143,26 @@
                     <span class="block font-bold text-slate-800">DP 50% Terunggah</span>
                     <span class="block text-[10.5px] text-amber-600 font-medium">Pending validasi</span>
                 </div>
-                <span class="font-extrabold text-slate-900">Rp {{ number_format($booking->dp_amount, 0, ',', '.') }}</span>
+                <span class="font-extrabold text-slate-900">Rp {{ number_format((int) ($booking->dp_amount ?? 0), 0, ',', '.') }}</span>
             </div>
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <span class="block font-medium text-slate-600">Sisa Pelunasan</span>
                     <span class="block text-[10.5px] text-slate-400">Setoran saat pickup</span>
                 </div>
-                <span class="font-bold text-slate-800">Rp {{ number_format($booking->remaining_amount, 0, ',', '.') }}</span>
+                <span class="font-bold text-slate-800">Rp {{ number_format((int) ($booking->remaining_amount ?? 0), 0, ',', '.') }}</span>
             </div>
         @else
             <div class="flex items-center justify-between gap-2">
                 <span class="font-bold text-[#2563EB]">Dibayar Sekarang (DP 50%)</span>
-                <span class="text-sm font-extrabold text-[#2563EB]">Rp {{ number_format($booking->dp_amount, 0, ',', '.') }}</span>
+                <span class="text-sm font-extrabold text-[#2563EB]">Rp {{ number_format((int) ($booking->dp_amount ?? 0), 0, ',', '.') }}</span>
             </div>
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <span class="block font-medium text-slate-600">Sisa Pelunasan</span>
                     <span class="block text-[10.5px] text-slate-400">Setoran saat pickup</span>
                 </div>
-                <span class="font-bold text-slate-800">Rp {{ number_format($booking->remaining_amount, 0, ',', '.') }}</span>
+                <span class="font-bold text-slate-800">Rp {{ number_format((int) ($booking->remaining_amount ?? 0), 0, ',', '.') }}</span>
             </div>
         @endif
     </div>

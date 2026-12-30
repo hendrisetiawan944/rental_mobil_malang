@@ -5,12 +5,21 @@
 @section('content')
     @php
         $status = $booking->status ?? \App\Enums\BookingStatus::WAITING_DP;
-        $deadline = $booking->payment_deadline_at
-            ?? $booking->created_at?->copy()->addHours(2)
-            ?? now()->addHours(2);
+        try {
+            $deadline = $booking->payment_deadline_at instanceof \Carbon\CarbonInterface
+                ? $booking->payment_deadline_at
+                : ($booking->created_at instanceof \Carbon\CarbonInterface
+                    ? $booking->created_at->copy()->addHours(2)
+                    : now()->addHours(2));
+        } catch (\Throwable) {
+            $deadline = now()->addHours(2);
+        }
         $deadlineIso = $deadline->toIso8601String();
         $isRejected = $status === \App\Enums\BookingStatus::REJECTED;
         $unitName = $car?->name ?? 'Armada Pilihan Anda';
+        $dpAmount = (int) ($booking->dp_amount ?? 0);
+        $remainingAmount = (int) ($booking->remaining_amount ?? 0);
+        $totalAmount = (int) ($booking->total_amount ?? 0);
     @endphp
 
     <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-7 sm:py-9 space-y-5">
@@ -89,19 +98,19 @@
                     <p class="text-xs font-semibold text-slate-600">Nominal DP yang Harus Dibayar (50%):</p>
                     <div class="flex flex-wrap items-center gap-3 mt-1.5">
                         <span class="text-2xl sm:text-3xl font-extrabold text-[#1D4ED8] tracking-tight">
-                            Rp {{ number_format($booking->dp_amount, 0, ',', '.') }}
+                            Rp {{ number_format($dpAmount, 0, ',', '.') }}
                         </span>
                         <button type="button"
-                                data-copy-text="{{ $booking->dp_amount }}"
+                                data-copy-text="{{ $dpAmount }}"
                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 bg-white hover:bg-blue-50 text-xs font-bold text-slate-700 hover:text-blue-700 shadow-2xs transition cursor-pointer">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                             <span>Salin</span>
                         </button>
                     </div>
                     <p class="text-xs text-slate-600 mt-3 leading-relaxed">
-                        Sisa Pelunasan: <strong class="text-slate-900">Rp {{ number_format($booking->remaining_amount, 0, ',', '.') }}</strong> (dibayarkan saat serah terima armada)
+                        Sisa Pelunasan: <strong class="text-slate-900">Rp {{ number_format($remainingAmount, 0, ',', '.') }}</strong> (dibayarkan saat serah terima armada)
                         <span class="mx-1.5 text-slate-300">&bull;</span>
-                        Total Pesanan: <strong class="text-slate-900">Rp {{ number_format($booking->total_amount, 0, ',', '.') }}</strong>
+                        Total Pesanan: <strong class="text-slate-900">Rp {{ number_format($totalAmount, 0, ',', '.') }}</strong>
                     </p>
                 </div>
 
