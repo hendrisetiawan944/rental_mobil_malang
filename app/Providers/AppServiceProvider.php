@@ -52,6 +52,20 @@ class AppServiceProvider extends ServiceProvider
                 }
                 $view->with('pendingBookingsCount', $pendingBookingsCount);
             }
+
+            if (! $view->offsetExists('activeBookingsCount')) {
+                $activeBookingsCount = 0;
+                try {
+                    $activeBookingsCount = Booking::whereIn('status', [
+                        BookingStatus::CONFIRMED->value,
+                        BookingStatus::ONGOING->value,
+                        BookingStatus::LATE->value,
+                    ])->count();
+                } catch (\Throwable) {
+                    $activeBookingsCount = 0;
+                }
+                $view->with('activeBookingsCount', $activeBookingsCount);
+            }
         });
     }
 }

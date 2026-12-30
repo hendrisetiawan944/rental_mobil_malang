@@ -47,10 +47,13 @@ class Booking extends Model
     protected $hidden = [
         'identity_document_path',
         'payment_proof_path',
+        'settlement_proof_path',
+        'handover_photos',
     ];
 
     protected $fillable = [
         'booking_code',
+        'invoice_number',
         'car_case_study_id',
         'user_id',
         'status',
@@ -74,9 +77,16 @@ class Booking extends Model
         'delivery_fee',
         'addons_amount',
         'deposit_amount',
+        'deposit_status',
         'total_amount',
         'dp_amount',
         'remaining_amount',
+        'settlement_amount',
+        'settlement_method',
+        'settlement_reference',
+        'settlement_paid_at',
+        'settlement_proof_path',
+        'settlement_proof_name',
         'payment_bank',
         'payment_proof_path',
         'payment_proof_name',
@@ -84,10 +94,20 @@ class Booking extends Model
         'payment_deadline_at',
         'verification_checks',
         'plate_number',
+        'handover_km_start',
+        'handover_fuel_level',
+        'handover_officer_name',
+        'handover_checklist',
+        'handover_photos',
+        'handover_photo_names',
+        'handover_notes',
+        'handover_at',
+        'returned_at',
         'verified_at',
         'verified_by',
         'rejection_reason',
         'admin_notes',
+        'operational_logs',
     ];
 
     protected function casts(): array
@@ -107,9 +127,18 @@ class Booking extends Model
             'total_amount' => 'integer',
             'dp_amount' => 'integer',
             'remaining_amount' => 'integer',
+            'settlement_amount' => 'integer',
+            'handover_km_start' => 'integer',
             'payment_submitted_at' => 'datetime',
             'payment_deadline_at' => 'datetime',
+            'settlement_paid_at' => 'datetime',
+            'handover_at' => 'datetime',
+            'returned_at' => 'datetime',
             'verification_checks' => 'array',
+            'handover_checklist' => 'array',
+            'handover_photos' => 'array',
+            'handover_photo_names' => 'array',
+            'operational_logs' => 'array',
             'verified_at' => 'datetime',
         ];
     }
@@ -210,6 +239,196 @@ class Booking extends Model
             ->with(['carCaseStudy' => fn ($q) => $q->select(self::carLightweightColumns())])
             ->where('booking_code', $bookingCode)
             ->firstOrFail();
+    }
+
+    /**
+     * Kolom ringan untuk halaman backoffice (mencakup kolom operasional tanpa menarik payload base64).
+     *
+     * @return array<int, mixed>
+     */
+    public static function backofficeLightweightColumns(): array
+    {
+        return array_merge(self::lightweightColumns(), [
+            'invoice_number',
+            'deposit_status',
+            'settlement_amount',
+            'settlement_method',
+            'settlement_reference',
+            'settlement_paid_at',
+            DB::raw("CASE WHEN settlement_proof_path LIKE 'data:application/pdf%' THEN '__db_pdf__' WHEN settlement_proof_path LIKE 'data:%' THEN '__db_media__' ELSE settlement_proof_path END as settlement_proof_path"),
+            'settlement_proof_name',
+            'handover_km_start',
+            'handover_fuel_level',
+            'handover_officer_name',
+            'handover_checklist',
+            'handover_photo_names',
+            'handover_notes',
+            'handover_at',
+            'returned_at',
+            'operational_logs',
+        ]);
+    }
+
+    public static function findBackofficeById(int $id): self
+    {
+        return self::query()
+            ->select(self::backofficeLightweightColumns())
+            ->with([
+                'carCaseStudy' => fn ($q) => $q->select(self::carLightweightColumns()),
+                'verifier:id,name',
+            ])
+            ->findOrFail($id);
+    }
+
+    public static function defaultHandoverChecklist(): array
+    {
+        return [
+            'exterior_clean' => true,
+            'interior_ac' => true,
+            'stnk_keys' => true,
+            'spare_tire_toolkit' => true,
+        ];
+    }
+
+    public function getDisplayInvoiceNumberAttribute(): string
+    {
+        if (filled($this->invoice_number)) {
+            return (string) $this->invoice_number;
+        }
+
+        $code = (string) ($this->booking_code ?? '');
+
+        return str_starts_with($code, 'RMM-')
+            ? 'INV-' . substr($code, 4)
+            : 'INV-' . ($code ?: str_pad((string) $this->id, 4, '0', STR_PAD_LEFT));
+    }
+
+    public function getPaidAmountAttribute(): int
+    {
+        $status = $this->status ?? BookingStatus::WAITING_DP;
+        if (! $status->isVerifiedOperational()) {
+            return 0;
+        }
+
+        $paid = (int) ($this->dp_amount ?? 0) + (int) ($this->settlement_amount ?? 0);
+
+        return min((int) ($this->total_amount ?? $paid), $paid);
+    }
+
+    public function getUnpaidAmountAttribute(): int
+    {
+        return max(0, (int) ($this->total_amount ?? 0) - $this->paid_amount);
+    }
+
+    public function getIsFullyPaidAttribute(): bool
+    {
+        return ($this->status?->isVerifiedOperational() ?? false) && $this->unpaid_amount === 0;
+    }
+
+    public function getSettlementProofUrlAttribute(): ?string
+    {
+        if (blank($this->settlement_proof_path) || blank($this->booking_code)) {
+            return null;
+        }
+
+        return route('media.booking-document', ['booking' => $this->booking_code, 'type' => 'settlement']);
+    }
+
+    /**
+     * @return array<int, array{slot: string, label: string, name: string, url: string}>
+     */
+    public function getHandoverPhotoItemsAttribute(): array
+    {
+        $names = is_array($this->handover_photo_names) ? $this->handover_photo_names : [];
+        $labels = [
+            'photo_1' => 'Penyerahan Kunci',
+            'photo_2' => 'Odometer & Indikator BBM',
+            'photo_3' => 'Kondisi Bodi Depan / Eksterior',
+            'photo_4' => 'Kondisi Bodi Belakang / Interior',
+        ];
+
+        $items = [];
+        foreach (['photo_1' => 'handover_1', 'photo_2' => 'handover_2', 'photo_3' => 'handover_3', 'photo_4' => 'handover_4'] as $key => $mediaType) {
+            if (! empty($names[$key]) && filled($this->booking_code)) {
+                $items[] = [
+                    'slot' => $key,
+                    'label' => $labels[$key],
+                    'name' => (string) $names[$key],
+                    'url' => route('media.booking-document', ['booking' => $this->booking_code, 'type' => $mediaType]),
+                ];
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * @return array<int, array{at: string, message: string}>
+     */
+    public function getTimelineLogsAttribute(): array
+    {
+        $stored = is_array($this->operational_logs) ? $this->operational_logs : [];
+        if ($stored !== []) {
+            return array_values($stored);
+        }
+
+        $logs = [];
+        if ($this->created_at) {
+            $logs[] = [
+                'at' => $this->created_at->translatedFormat('d M Y, H:i'),
+                'message' => 'Pemesanan dibuat secara online oleh ' . $this->customer_name . ' (#' . $this->booking_code . ')',
+            ];
+        }
+        if ($this->payment_submitted_at) {
+            $logs[] = [
+                'at' => $this->payment_submitted_at->translatedFormat('d M Y, H:i'),
+                'message' => 'Bukti transfer DP 50% & dokumen KTP/SIM diunggah pelanggan',
+            ];
+        }
+        if ($this->verified_at) {
+            $logs[] = [
+                'at' => $this->verified_at->translatedFormat('d M Y, H:i'),
+                'message' => 'DP 50% diverifikasi & E-Tiket diterbitkan oleh ' . ($this->verifier?->name ?? 'Admin'),
+            ];
+        }
+        if ($this->handover_at) {
+            $km = $this->handover_km_start ? number_format($this->handover_km_start, 0, ',', '.') . ' km' : '-';
+            $fuel = $this->handover_fuel_level ?: 'Full (100%)';
+            $officer = $this->handover_officer_name ?: 'Petugas Lapangan';
+            $logs[] = [
+                'at' => $this->handover_at->translatedFormat('d M Y, H:i'),
+                'message' => "Unit diserahkan ke {$this->customer_name} oleh {$officer} (KM {$km}, BBM {$fuel})",
+            ];
+        }
+        if ($this->settlement_paid_at) {
+            $amt = 'Rp ' . number_format((int) $this->settlement_amount, 0, ',', '.');
+            $method = $this->settlement_method ?: 'Tunai / Transfer';
+            $logs[] = [
+                'at' => $this->settlement_paid_at->translatedFormat('d M Y, H:i'),
+                'message' => "Pelunasan {$amt} diterima via {$method}",
+            ];
+        }
+        if ($this->returned_at) {
+            $logs[] = [
+                'at' => $this->returned_at->translatedFormat('d M Y, H:i'),
+                'message' => 'Unit dikembalikan & pesanan ditandai selesai',
+            ];
+        }
+
+        return array_reverse($logs);
+    }
+
+    public function appendOperationalLog(string $message, ?string $actor = null): array
+    {
+        $existing = is_array($this->operational_logs) ? $this->operational_logs : $this->timeline_logs;
+        $entry = [
+            'at' => now()->translatedFormat('d M Y, H:i'),
+            'message' => $actor ? "{$message} oleh {$actor}" : $message,
+        ];
+
+        array_unshift($existing, $entry);
+
+        return array_slice($existing, 0, 30);
     }
 
     /**

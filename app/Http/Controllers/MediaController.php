@@ -38,15 +38,31 @@ class MediaController extends Controller
 
     public function bookingDocument(Request $request, string $booking, string $type): Response|RedirectResponse|BinaryFileResponse
     {
-        abort_unless(in_array($type, ['identity', 'payment'], true), 404);
+        $allowed = ['identity', 'payment', 'settlement', 'handover_1', 'handover_2', 'handover_3', 'handover_4'];
+        abort_unless(in_array($type, $allowed, true), 404);
 
-        $column = $type === 'identity' ? 'identity_document_path' : 'payment_proof_path';
-        $record = Booking::query()
-            ->select(['id', 'booking_code', $column])
-            ->where('booking_code', $booking)
-            ->firstOrFail();
+        if (str_starts_with($type, 'handover_')) {
+            $slot = 'photo_' . substr($type, strlen('handover_'));
+            $record = Booking::query()
+                ->select(['id', 'booking_code', 'handover_photos'])
+                ->where('booking_code', $booking)
+                ->firstOrFail();
 
-        $raw = $record->{$column};
+            $photos = is_array($record->handover_photos) ? $record->handover_photos : [];
+            $raw = $photos[$slot] ?? null;
+        } else {
+            $column = match ($type) {
+                'identity' => 'identity_document_path',
+                'settlement' => 'settlement_proof_path',
+                default => 'payment_proof_path',
+            };
+            $record = Booking::query()
+                ->select(['id', 'booking_code', $column])
+                ->where('booking_code', $booking)
+                ->firstOrFail();
+
+            $raw = $record->{$column};
+        }
 
         if (! $raw) {
             abort(404);

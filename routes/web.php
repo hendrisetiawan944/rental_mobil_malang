@@ -6,8 +6,11 @@ use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\CaseStudyController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FleetCalendarController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\TaxonomyController;
+use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MediaController;
@@ -18,7 +21,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/media/case-study/{id}', [MediaController::class, 'caseStudy'])->whereNumber('id')->name('media.case-study');
 Route::get('/media/post/{id}', [MediaController::class, 'post'])->whereNumber('id')->name('media.post');
-Route::get('/media/booking/{booking}/{type}', [MediaController::class, 'bookingDocument'])->whereIn('type', ['identity', 'payment'])->name('media.booking-document');
+Route::get('/media/booking/{booking}/{type}', [MediaController::class, 'bookingDocument'])
+    ->whereIn('type', ['identity', 'payment', 'settlement', 'handover_1', 'handover_2', 'handover_3', 'handover_4'])
+    ->name('media.booking-document');
 Route::get('/unit-mobil', [HomeController::class, 'caseStudies'])->name('case-studies.index');
 Route::get('/unit-mobil/{slug}', [HomeController::class, 'showCaseStudy'])->name('case-studies.show');
 
@@ -98,7 +103,35 @@ Route::prefix('backoffice')->name('admin.')->group(function () {
         Route::put('/tag/{tag}', [TaxonomyController::class, 'updateTag'])->name('tags.update');
         Route::delete('/tag/{tag}', [TaxonomyController::class, 'destroyTag'])->name('tags.destroy');
 
-        // Transaksi & Invoice -> Daftar Pesanan & Verifikasi Booking
+        // Modul Sewa & Booking Backoffice (Daftar Pemesanan, Kalender Armada, Transaksi & Invoice)
+        Route::prefix('sewa-booking')->group(function () {
+            // 1. Transaksi & Invoice (Gerbang Verifikasi DP 50%)
+            Route::get('/transaksi', [TransactionController::class, 'index'])->name('transactions.index');
+            Route::get('/transaksi/export', [TransactionController::class, 'export'])->name('transactions.export');
+            Route::post('/transaksi/catat', [TransactionController::class, 'recordPayment'])->name('transactions.record');
+            Route::get('/transaksi/{booking}/verifikasi', [TransactionController::class, 'verify'])->whereNumber('booking')->name('transactions.verify');
+            Route::patch('/transaksi/{booking}/approve', [TransactionController::class, 'approve'])->whereNumber('booking')->name('transactions.approve');
+            Route::patch('/transaksi/{booking}/reject', [TransactionController::class, 'reject'])->whereNumber('booking')->name('transactions.reject');
+            Route::get('/transaksi/{booking}/kuitansi', [TransactionController::class, 'receipt'])->whereNumber('booking')->name('transactions.receipt');
+            Route::get('/transaksi/{booking}', [TransactionController::class, 'show'])->whereNumber('booking')->name('transactions.show');
+
+            // 2. Kalender Armada & Jadwal Sewa
+            Route::get('/kalender', [FleetCalendarController::class, 'index'])->name('fleet-calendar.index');
+            Route::get('/kalender/export', [FleetCalendarController::class, 'export'])->name('fleet-calendar.export');
+
+            // 3. Daftar Pemesanan (Operasional & Serah Terima Unit)
+            Route::get('/pemesanan', [OrderController::class, 'index'])->name('orders.index');
+            Route::post('/pemesanan', [OrderController::class, 'store'])->name('orders.store');
+            Route::get('/pemesanan/export', [OrderController::class, 'export'])->name('orders.export');
+            Route::get('/pemesanan/{booking}', [OrderController::class, 'show'])->whereNumber('booking')->name('orders.show');
+            Route::post('/pemesanan/{booking}/serah-terima', [OrderController::class, 'handover'])->whereNumber('booking')->name('orders.handover');
+            Route::get('/pemesanan/{booking}/berita-acara', [OrderController::class, 'handoverPdf'])->whereNumber('booking')->name('orders.handover-pdf');
+            Route::patch('/pemesanan/{booking}/pengembalian', [OrderController::class, 'returnUnit'])->whereNumber('booking')->name('orders.return');
+            Route::patch('/pemesanan/{booking}/perpanjang', [OrderController::class, 'extendRental'])->whereNumber('booking')->name('orders.extend');
+            Route::patch('/pemesanan/{booking}/kendala', [OrderController::class, 'recordIssue'])->whereNumber('booking')->name('orders.issue');
+        });
+
+        // Rute legacy verifikasi pesanan (tetap dipertahankan demi kompatibilitas)
         Route::get('/pesanan', [AdminBookingController::class, 'index'])->name('bookings.index');
         Route::get('/pesanan/{booking}', [AdminBookingController::class, 'show'])->name('bookings.show');
         Route::patch('/pesanan/{booking}/checks', [AdminBookingController::class, 'updateChecks'])->name('bookings.checks');

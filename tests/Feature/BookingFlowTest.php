@@ -396,4 +396,143 @@ class BookingFlowTest extends TestCase
             'status' => BookingStatus::CONFIRMED->value,
         ]);
     }
+
+    public function test_backoffice_sewa_booking_verification_calendar_handover_and_operational_actions(): void
+    {
+        $car = CarCaseStudy::published()->firstOrFail();
+        $admin = User::where('role', 'admin')->firstOrFail();
+
+        $booking = Booking::create([
+            'booking_code' => Booking::generateUniqueCode(),
+            'car_case_study_id' => $car->id,
+            'status' => BookingStatus::PENDING_VERIFICATION,
+            'package_type' => 'self_drive',
+            'duration_days' => 3,
+            'start_date' => now()->toDateString(),
+            'pickup_time' => '08:00',
+            'end_date' => now()->addDays(3)->toDateString(),
+            'return_time' => '18:00',
+            'customer_name' => 'Bpk. Dani H.',
+            'customer_whatsapp' => '+62 813-4422-1100',
+            'customer_nik' => '3573021908850002',
+            'daily_rate' => 350000,
+            'base_rental_amount' => 1050000,
+            'delivery_fee' => 0,
+            'addons_amount' => 100000,
+            'deposit_amount' => 500000,
+            'total_amount' => 1650000,
+            'dp_amount' => 825000,
+            'remaining_amount' => 825000,
+            'payment_bank' => 'BCA',
+            'payment_submitted_at' => now(),
+            'verification_checks' => Booking::defaultVerificationChecks(),
+        ]);
+
+        // 1. Gerbang Verifikasi: pesanan pending_verification tampil di Transaksi & Invoice, BUKAN di Daftar Pemesanan
+        $this->actingAs($admin)
+            ->get(route('admin.transactions.index'))
+            ->assertOk()
+            ->assertSee('Gerbang Verifikasi')
+            ->assertSee($booking->booking_code)
+            ->assertSee('Verifikasi');
+
+        $this->actingAs($admin)
+            ->get(route('admin.orders.index'))
+            ->assertOk()
+            ->assertDontSee($booking->booking_code);
+
+        // 2. Halaman Verifikasi Transaksi & DP 50% -> Setujui langsung redirect ke Daftar Pemesanan
+        $this->actingAs($admin)
+            ->get(route('admin.transactions.verify', $booking->id))
+            ->assertOk()
+            ->assertSee('Verifikasi Transaksi & DP 50%')
+            ->assertSee('Setujui & Masuk ke Daftar Pesanan');
+
+        $this->actingAs($admin)
+            ->patch(route('admin.transactions.approve', $booking->id), [
+                'plate_number' => 'N 1122 AB',
+                'admin_notes' => 'Transfer DP BCA valid dan dokumen lengkap.',
+            ])
+            ->assertRedirect(route('admin.orders.index'));
+
+        $booking->refresh();
+        $this->assertSame(BookingStatus::CONFIRMED, $booking->status);
+        $this->assertSame('N 1122 AB', $booking->plate_number);
+        $this->assertNotNull($booking->verified_at);
+
+        // Kini tampil di Daftar Pemesanan dengan tombol Serah Terima Unit
+        $this->actingAs($admin)
+            ->get(route('admin.orders.index'))
+            ->assertOk()
+            ->assertSee($booking->booking_code)
+            ->assertSee('Serah Terima Unit');
+
+        // 3. Kalender Armada & Jadwal Sewa
+        $this->actingAs($admin)
+            ->get(route('admin.fleet-calendar.index'))
+            ->assertOk()
+            ->assertSee('Kalender Armada & Jadwal Sewa')
+            ->assertSee('Bpk. Dani H.');
+
+        // 4. Input Dokumentasi Serah Terima Unit -> status ongoing + modal Serah Terima Berhasil Diproses!
+        $sampleJpg = file_get_contents(public_path('images/cars/honda-brio.jpg'));
+        $handoverRes = $this->actingAs($admin)
+            ->post(route('admin.orders.handover', $booking->id), [
+                'handover_km_start' => 24510,
+                'handover_fuel_level' => 'Full (100%)',
+                'handover_officer_name' => 'Bpk. Agus Setiawan',
+                'check_exterior_clean' => 1,
+                'check_interior_ac' => 1,
+                'check_stnk_keys' => 1,
+                'check_spare_tire_toolkit' => 1,
+                'settle_remaining' => 1,
+                'handover_notes' => 'Unit diserahkan bersih dan lengkap.',
+                'photo_1' => UploadedFile::fake()->createWithContent('kunci.jpg', $sampleJpg),
+                'photo_2' => UploadedFile::fake()->createWithContent('odometer.jpg', $sampleJpg),
+                'photo_3' => UploadedFile::fake()->createWithContent('eksterior.jpg', $sampleJpg),
+            ]);
+
+        $handoverRes->assertRedirect(route('admin.orders.show', $booking->id))
+            ->assertSessionHas('handover_success', true);
+
+        $booking->refresh();
+        $this->assertSame(BookingStatus::ONGOING, $booking->status);
+        $this->assertSame(24510, $booking->handover_km_start);
+        $this->assertSame('Full (100%)', $booking->handover_fuel_level);
+        $this->assertTrue($booking->is_fully_paid);
+
+        // Detail Operasional menampilkan modal sukses + foto serah terima tanpa base64 inline
+        $detailRes = $this->actingAs($admin)
+            ->withSession(['handover_success' => true])
+            ->get(route('admin.orders.show', $booking->id));
+        $detailRes->assertOk()
+            ->assertSee('Serah Terima Berhasil Diproses!')
+            ->assertSee('Detail Pesanan Operasional')
+            ->assertSee('24.510 km')
+            ->assertSee('Bpk. Agus Setiawan')
+            ->assertDontSee('data:image/', false);
+
+        // Media endpoint handover foto & Berita Acara PDF & Detail Transaksi & Kuitansi
+        $this->get(route('media.booking-document', ['booking' => $booking->booking_code, 'type' => 'handover_1']))->assertOk();
+        $this->actingAs($admin)->get(route('admin.orders.handover-pdf', $booking->id))->assertOk()->assertSee('BERITA ACARA SERAH TERIMA UNIT');
+        $this->actingAs($admin)->get(route('admin.transactions.show', $booking->id))->assertOk()->assertSee('LUNAS (PAID)');
+        $this->actingAs($admin)->get(route('admin.transactions.receipt', $booking->id))->assertOk()->assertSee('KUITANSI');
+
+        // 5. Tindakan Operasional: Perpanjang -> Catat Kendala -> Pengembalian Unit
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.extend', $booking->id), ['extra_days' => 1])
+            ->assertRedirect(route('admin.orders.show', $booking->id));
+        $this->assertSame(4, $booking->fresh()->duration_days);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.issue', $booking->id), ['issue_note' => 'Terlambat 2 jam karena macet Batu.', 'mark_late' => 1])
+            ->assertRedirect(route('admin.orders.show', $booking->id));
+        $this->assertSame(BookingStatus::LATE, $booking->fresh()->status);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.return', $booking->id), ['refund_deposit' => 1])
+            ->assertRedirect(route('admin.orders.show', $booking->id));
+        $this->assertSame(BookingStatus::COMPLETED, $booking->fresh()->status);
+        $this->assertSame('refunded', $booking->fresh()->deposit_status);
+    }
 }
