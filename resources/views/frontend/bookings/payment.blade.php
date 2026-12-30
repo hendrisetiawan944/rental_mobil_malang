@@ -4,8 +4,13 @@
 
 @section('content')
     @php
-        $deadlineIso = ($booking->payment_deadline_at ?? $booking->created_at->copy()->addHours(2))->toIso8601String();
-        $isRejected = $booking->status === \App\Enums\BookingStatus::REJECTED;
+        $status = $booking->status ?? \App\Enums\BookingStatus::WAITING_DP;
+        $deadline = $booking->payment_deadline_at
+            ?? $booking->created_at?->copy()->addHours(2)
+            ?? now()->addHours(2);
+        $deadlineIso = $deadline->toIso8601String();
+        $isRejected = $status === \App\Enums\BookingStatus::REJECTED;
+        $unitName = $car?->name ?? 'Armada Pilihan Anda';
     @endphp
 
     <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-7 sm:py-9 space-y-5">
@@ -33,7 +38,7 @@
                 <div>
                     <h1 class="text-sm sm:text-[15px] font-extrabold text-emerald-900">Booking Berhasil Diajukan!</h1>
                     <p class="text-xs sm:text-[13px] text-emerald-800/90 mt-0.5">
-                        Silakan selesaikan pembayaran Down Payment (DP) 50% untuk mengamankan unit <strong>{{ $car->name }}</strong>.
+                        Silakan selesaikan pembayaran Down Payment (DP) 50% untuk mengamankan unit <strong>{{ $unitName }}</strong>.
                     </p>
                 </div>
             </div>
@@ -53,9 +58,9 @@
             </div>
 
             <div>
-                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-bold {{ $booking->status->badgeClasses() }}">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-bold {{ $status->badgeClasses() }}">
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>{{ $booking->status->label() }}</span>
+                    <span>{{ $status->label() }}</span>
                 </span>
             </div>
 

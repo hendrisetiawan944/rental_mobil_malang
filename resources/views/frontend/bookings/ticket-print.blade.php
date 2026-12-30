@@ -43,7 +43,7 @@
                 <div class="sm:col-span-8 p-6 space-y-4 sm:border-r sm:border-dashed sm:border-slate-300 text-xs">
                     <div>
                         <p class="text-slate-500">Unit Armada:</p>
-                        <p class="text-base font-extrabold text-slate-900">{{ $car->name }} [Nopol: {{ $booking->display_plate_number }}]</p>
+                        <p class="text-base font-extrabold text-slate-900">{{ $car?->name ?? 'Armada Rental Mobil Malang' }} [Nopol: {{ $booking->display_plate_number }}]</p>
                     </div>
                     <div>
                         <p class="text-slate-500">Penyewa:</p>

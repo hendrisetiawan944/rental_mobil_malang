@@ -40,7 +40,7 @@
                         {{ $booking->status->label() }}
                     </span>
                     <p class="text-lg font-extrabold text-slate-900 mt-2">INVOICE #{{ $booking->booking_code }}</p>
-                    <p class="text-xs text-slate-500">Tanggal: {{ $booking->created_at->translatedFormat('d F Y, H:i') }} WIB</p>
+                    <p class="text-xs text-slate-500">Tanggal: {{ $booking->created_at?->translatedFormat('d F Y, H:i') ?? '-' }} WIB</p>
                 </div>
             </div>
 
@@ -53,7 +53,7 @@
                 </div>
                 <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-4 space-y-1">
                     <p class="text-[11px] font-bold uppercase text-slate-400">Detail Unit &amp; Jadwal</p>
-                    <p class="font-extrabold text-slate-900 text-sm">{{ $car->name }}</p>
+                    <p class="font-extrabold text-slate-900 text-sm">{{ $car?->name ?? 'Armada Rental Mobil Malang' }}</p>
                     <p class="text-slate-600">{{ $booking->package_label }} ({{ $booking->duration_days }} Hari)</p>
                     <p class="text-slate-600">Ambil: {{ $booking->pickup_short_label }}</p>
                     <p class="text-slate-600">Kembali: {{ $booking->return_short_label }}</p>
@@ -69,7 +69,7 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     <tr>
-                        <td class="py-3 font-medium text-slate-800">Sewa Armada {{ $car->name }} ({{ $booking->duration_days }} Hari &times; Rp {{ number_format($booking->daily_rate, 0, ',', '.') }})</td>
+                        <td class="py-3 font-medium text-slate-800">Sewa Armada {{ $car?->name ?? 'Armada' }} ({{ $booking->duration_days }} Hari &times; Rp {{ number_format($booking->daily_rate, 0, ',', '.') }})</td>
                         <td class="py-3 font-bold text-right text-slate-900">Rp {{ number_format($booking->base_rental_amount, 0, ',', '.') }}</td>
                     </tr>
                     <tr>

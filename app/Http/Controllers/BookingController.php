@@ -137,8 +137,9 @@ class BookingController extends Controller
     public function payment(string $booking): View|RedirectResponse
     {
         $booking = Booking::findLightweightByCode($booking);
+        $status = $booking->status ?? BookingStatus::WAITING_DP;
 
-        if (! $booking->status->canAccessPayment()) {
+        if (! $status->canAccessPayment()) {
             return $this->redirectToCurrentStep(
                 $booking,
                 'Status pesanan Anda sudah berada di tahap berikutnya.'
@@ -309,10 +310,11 @@ class BookingController extends Controller
 
     protected function redirectToCurrentStep(Booking $booking, string $message): RedirectResponse
     {
-        $flashKey = $booking->status->canAccessTicket() ? 'success' : 'error';
+        $status = $booking->status ?? BookingStatus::WAITING_DP;
+        $flashKey = $status->canAccessTicket() ? 'success' : 'error';
 
         return redirect()
-            ->route($booking->status->routeName(), $booking->booking_code)
+            ->route($status->routeName(), $booking->booking_code)
             ->with($flashKey, $message);
     }
 }

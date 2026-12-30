@@ -198,7 +198,6 @@ class Booking extends Model
             'capacity',
             'fuel_type',
             'drivetrain',
-            'production_year',
             CarCaseStudy::lightweightImageSelect(),
             'updated_at',
         ];
@@ -349,27 +348,39 @@ class Booking extends Model
 
     public function getPickupShortLabelAttribute(): string
     {
-        return $this->start_date->translatedFormat('d M Y') . ' — ' . $this->pickup_time . ' WIB';
+        $date = $this->start_date?->translatedFormat('d M Y') ?? '-';
+        $time = $this->pickup_time ?: '08:00';
+
+        return "{$date} — {$time} WIB";
     }
 
     public function getReturnShortLabelAttribute(): string
     {
-        return $this->end_date->translatedFormat('d M Y') . ' — ' . $this->return_time . ' WIB';
+        $date = $this->end_date?->translatedFormat('d M Y') ?? '-';
+        $time = $this->return_time ?: '18:00';
+
+        return "{$date} — {$time} WIB";
     }
 
     public function getPickupFullLabelAttribute(): string
     {
-        return $this->start_date->translatedFormat('l, d M Y') . ' — ' . $this->pickup_time . ' WIB';
+        $date = $this->start_date?->translatedFormat('l, d M Y') ?? '-';
+        $time = $this->pickup_time ?: '08:00';
+
+        return "{$date} — {$time} WIB";
     }
 
     public function getReturnFullLabelAttribute(): string
     {
-        return $this->end_date->translatedFormat('l, d M Y') . ' — ' . $this->return_time . ' WIB';
+        $date = $this->end_date?->translatedFormat('l, d M Y') ?? '-';
+        $time = $this->return_time ?: '18:00';
+
+        return "{$date} — {$time} WIB";
     }
 
     public function getIdentityDocumentUrlAttribute(): ?string
     {
-        if (! $this->identity_document_path) {
+        if (blank($this->identity_document_path) || blank($this->booking_code)) {
             return null;
         }
 
@@ -378,7 +389,7 @@ class Booking extends Model
 
     public function getPaymentProofUrlAttribute(): ?string
     {
-        if (! $this->payment_proof_path) {
+        if (blank($this->payment_proof_path) || blank($this->booking_code)) {
             return null;
         }
 

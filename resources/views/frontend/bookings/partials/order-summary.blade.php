@@ -1,16 +1,21 @@
 @php
     /** @var \App\Models\Booking $booking */
-    /** @var \App\Models\CarCaseStudy $car */
+    /** @var \App\Models\CarCaseStudy|null $car */
     /** @var string $mode */ // 'payment' | 'verification'
-    $drivetrainShort = preg_match('/\(([^)]+)\)/', (string) $car->drivetrain, $dm)
+    $carName = $car?->name ?? 'Armada Rental Mobil Malang';
+    $carImage = $car?->image_url ?? '/images/fallback-car.svg';
+    $carCapacity = $car?->capacity ?: '7 Penumpang';
+    $rawDrivetrain = (string) ($car?->drivetrain ?? '');
+    $drivetrainShort = preg_match('/\(([^)]+)\)/', $rawDrivetrain, $dm)
         ? $dm[1]
-        : (str_contains(strtoupper((string) $car->drivetrain), 'RWD') ? 'RWD'
-            : (str_contains(strtoupper((string) $car->drivetrain), 'FWD') ? 'FWD'
-                : (str_contains(strtoupper((string) $car->drivetrain), '4WD') ? '4WD' : \Illuminate\Support\Str::limit((string) $car->drivetrain, 10, ''))));
-    $fuelShort = explode(' ', trim((string) $car->fuel_type))[0] ?: 'Bensin';
-    $transShort = str_contains(strtolower((string) $car->transmission), 'manual')
+        : (str_contains(strtoupper($rawDrivetrain), 'RWD') ? 'RWD'
+            : (str_contains(strtoupper($rawDrivetrain), 'FWD') ? 'FWD'
+                : (str_contains(strtoupper($rawDrivetrain), '4WD') ? '4WD' : (\Illuminate\Support\Str::limit($rawDrivetrain, 10, '') ?: 'FWD'))));
+    $fuelShort = explode(' ', trim((string) ($car?->fuel_type ?? '')))[0] ?: 'Bensin';
+    $rawTrans = (string) ($car?->transmission ?? '');
+    $transShort = str_contains(strtolower($rawTrans), 'manual')
         ? 'Manual'
-        : (str_contains(strtolower((string) $car->transmission), 'cvt') ? 'CVT' : \Illuminate\Support\Str::limit((string) $car->transmission, 14, ''));
+        : (str_contains(strtolower($rawTrans), 'cvt') ? 'CVT' : (\Illuminate\Support\Str::limit($rawTrans, 14, '') ?: 'Otomatis'));
 @endphp
 
 <aside class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-5 lg:sticky lg:top-24">
@@ -25,16 +30,16 @@
     <!-- Info Unit & Badge Spesifikasi Valid -->
     <div class="flex items-center gap-3.5 pb-4 border-b border-slate-100">
         <div class="w-20 h-16 rounded-xl border border-slate-200/80 bg-slate-50 p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
-            <img src="{{ $car->image_url }}"
-                 alt="{{ $car->name }}"
+            <img src="{{ $carImage }}"
+                 alt="{{ $carName }}"
                  onerror="this.onerror=null;this.src='/images/fallback-car.svg';"
                  class="w-full h-full object-contain">
         </div>
         <div class="min-w-0">
-            <h3 class="text-sm font-extrabold text-slate-900 leading-snug">{{ $car->name }}</h3>
+            <h3 class="text-sm font-extrabold text-slate-900 leading-snug">{{ $carName }}</h3>
             <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-[10.5px] font-semibold text-slate-600">
-                    {{ $car->capacity }}
+                    {{ $carCapacity }}
                 </span>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-[10.5px] font-semibold text-slate-600">
                     {{ $transShort }}

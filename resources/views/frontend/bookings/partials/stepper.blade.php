@@ -54,7 +54,7 @@
             'num' => 4,
             'title' => 'Serah Terima Armada',
             'subtitle' => $currentStep === 4
-                ? 'Siap Diambil · ' . $booking->start_date->translatedFormat('d M Y')
+                ? 'Siap Diambil · ' . ($booking->start_date?->translatedFormat('d M Y') ?? '-')
                 : 'Berikutnya',
             'subtitle_class' => $currentStep === 4 ? 'text-slate-600 font-semibold' : 'text-slate-400',
             'state' => $currentStep === 4 ? 'active_final' : 'upcoming',

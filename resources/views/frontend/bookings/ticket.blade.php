@@ -4,6 +4,8 @@
 
 @section('content')
     @php
+        $carName = $car?->name ?? 'Armada Rental Mobil Malang';
+        $carImage = $car?->image_url ?? '/images/fallback-car.svg';
         $mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode('Jl. Soekarno Hatta No. 24, Lowokwaru, Kota Malang');
     @endphp
 
@@ -21,7 +23,7 @@
             <div>
                 <h1 class="text-sm sm:text-base font-extrabold text-emerald-900">Verifikasi Selesai &amp; Booking Terkonfirmasi!</h1>
                 <p class="text-xs sm:text-[13px] text-emerald-800/90 mt-0.5">
-                    Unit <strong>{{ $car->name }}</strong> telah resmi dipesan dan siap diambil.
+                    Unit <strong>{{ $carName }}</strong> telah resmi dipesan dan siap diambil.
                 </p>
             </div>
         </div>
@@ -88,14 +90,14 @@
                             <!-- Info Unit -->
                             <div class="flex items-center gap-3 pt-1">
                                 <div class="w-16 h-12 rounded-xl border border-slate-200 bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
-                                    <img src="{{ $car->image_url }}"
-                                         alt="{{ $car->name }}"
+                                    <img src="{{ $carImage }}"
+                                         alt="{{ $carName }}"
                                          onerror="this.onerror=null;this.src='/images/fallback-car.svg';"
                                          class="w-full h-full object-contain">
                                 </div>
                                 <div class="min-w-0">
                                     <p class="text-[11px] text-slate-500 font-medium">Unit:</p>
-                                    <p class="text-xs sm:text-[13px] font-extrabold text-slate-900 leading-snug">{{ $car->name }}</p>
+                                    <p class="text-xs sm:text-[13px] font-extrabold text-slate-900 leading-snug">{{ $carName }}</p>
                                     <p class="text-[11.5px] font-bold text-slate-700">[Nopol: {{ $booking->display_plate_number }}]</p>
                                 </div>
                             </div>

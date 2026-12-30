@@ -278,7 +278,14 @@ class BookingFlowTest extends TestCase
                 'redirect_url' => route('bookings.payment', $booking->booking_code),
             ]);
 
-        // Langkah 2 menampilkan alasan penolakan
+        // Langkah 2 menampilkan alasan penolakan (dan aman jika payment_deadline_at / dokumen / user null)
+        $booking->update([
+            'payment_deadline_at' => null,
+            'identity_document_path' => null,
+            'payment_proof_path' => null,
+            'user_id' => null,
+        ]);
+
         $this->get(route('bookings.payment', $booking->booking_code))
             ->assertOk()
             ->assertSee('Foto struk transfer terlalu buram, mohon unggah ulang.');

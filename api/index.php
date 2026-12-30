@@ -10,16 +10,27 @@ foreach ([
     'APP_ROUTES_CACHE' => '/tmp/routes.php',
     'APP_SERVICES_CACHE' => '/tmp/services.php',
     'VIEW_COMPILED_PATH' => '/tmp/views',
-] as $key => $path) {
+    'CACHE_STORE' => 'array',
+    'SESSION_DRIVER' => 'cookie',
+    'LOG_CHANNEL' => 'stderr',
+] as $key => $value) {
     if (! getenv($key)) {
-        putenv("{$key}={$path}");
-        $_ENV[$key] = $path;
-        $_SERVER[$key] = $path;
+        putenv("{$key}={$value}");
+        $_ENV[$key] = $value;
+        $_SERVER[$key] = $value;
     }
 }
 
-if (! is_dir('/tmp/views')) {
-    @mkdir('/tmp/views', 0777, true);
+foreach ([
+    '/tmp/views',
+    '/tmp/storage/framework/views',
+    '/tmp/storage/framework/cache/data',
+    '/tmp/storage/framework/sessions',
+    '/tmp/storage/logs',
+] as $dir) {
+    if (! is_dir($dir)) {
+        @mkdir($dir, 0777, true);
+    }
 }
 
 require __DIR__ . '/../public/index.php';
