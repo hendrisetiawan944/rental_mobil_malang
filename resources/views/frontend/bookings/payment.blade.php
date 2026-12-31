@@ -117,29 +117,47 @@
                 <!-- Rekening Bank Transfer -->
                 <div class="space-y-3">
                     <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">Rekening Transfer Bank</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                         @foreach($bankAccounts as $bankKey => $bank)
                             <div class="bank-card rounded-xl border border-slate-200/90 bg-white hover:border-blue-300 p-4 transition cursor-pointer"
                                  data-bank-select="{{ $bankKey }}">
-                                <div class="flex items-start justify-between gap-2">
-                                    <div class="flex items-center gap-3 min-w-0">
+                                <div class="flex items-center gap-3.5">
+                                    <!-- Logo SVG Bank Bersih (Tanpa Kotak Pembungkus) -->
+                                    <div class="w-16 flex items-center justify-center shrink-0">
                                         @if($bankKey === 'BCA')
-                                            <span class="w-11 h-8 rounded-lg bg-[#0066AE]/10 border border-[#0066AE]/20 text-[#0066AE] font-extrabold text-xs flex items-center justify-center shrink-0">BCA</span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 118 36" fill="none" class="h-6 w-auto" role="img" aria-label="Bank BCA">
+                                                <g fill="#0060AF">
+                                                    <path d="M10.4 7.5C5.9 9.4 3 13.4 3 18c0 4.6 2.9 8.6 7.4 10.5l1.2-2.2c-3.4-1.5-5.6-4.7-5.6-8.3s2.2-6.8 5.6-8.3l-1.2-2.2z"/>
+                                                    <path d="M27.6 7.5l-1.2 2.2c3.4 1.5 5.6 4.7 5.6 8.3s-2.2 6.8-5.6 8.3l1.2 2.2c4.5-1.9 7.4-5.9 7.4-10.5 0-4.6-2.9-8.6-7.4-10.5z"/>
+                                                    <ellipse cx="19" cy="12.1" rx="2.6" ry="3.7"/>
+                                                    <ellipse cx="14.1" cy="17.2" rx="3.5" ry="2.4" transform="rotate(-24 14.1 17.2)"/>
+                                                    <ellipse cx="23.9" cy="17.2" rx="3.5" ry="2.4" transform="rotate(24 23.9 17.2)"/>
+                                                    <path d="M17.3 18.4h3.4l.7 6.2c0 1.2-1 2.1-2.4 2.1s-2.4-.9-2.4-2.1l.7-6.2z"/>
+                                                </g>
+                                                <text x="39" y="25.5" fill="#00529B" font-family="'Plus Jakarta Sans', 'Arial Black', 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="900" font-style="italic" letter-spacing="-0.8">BCA</text>
+                                            </svg>
                                         @else
-                                            <span class="w-11 h-8 rounded-lg bg-amber-50 border border-amber-200 text-[#003D79] font-extrabold text-[10px] flex items-center justify-center shrink-0">mandiri</span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 38" fill="none" class="h-7 w-auto" role="img" aria-label="Bank Mandiri">
+                                                <path d="M44 13.8C50.5 7.4 58.6 5.2 65.8 8.8c4.4 2.2 8.2 2.4 13.2-.5 5.4-3.1 11.4-4.2 18.4-1.2 4.8 2 9.4 2.2 15.8-1.4-4.5 5.5-10.4 7.8-17 6.3-5.3-1.2-9.6-1.5-14.8 1.5-6.2 3.6-12.5 3.6-18.8.4-5.4-2.7-11.2-2.4-18.6-.1z" fill="#FFB81C"/>
+                                                <text x="4" y="30.5" fill="#003D79" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.9">mandiri</text>
+                                            </svg>
                                         @endif
-                                        <div class="min-w-0">
-                                            <p class="text-sm font-extrabold text-slate-900">{{ $bank['name'] }}</p>
-                                            <p class="text-xs font-semibold text-slate-700 font-mono mt-0.5">Rek: {{ $bank['account_number'] }}</p>
-                                            <p class="text-[11px] text-slate-500 mt-0.5 truncate">a.n. {{ $bank['account_holder'] }}</p>
-                                        </div>
                                     </div>
-                                    <button type="button"
-                                            data-copy-text="{{ $bank['account_raw'] }}"
-                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 text-[11px] font-bold text-slate-700 transition shrink-0 cursor-pointer">
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                                        <span>Salin No. Rek</span>
-                                    </button>
+
+                                    <!-- Informasi Rekening & Tombol Salin di Kanan Atas -->
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <p class="text-sm font-extrabold text-slate-900 leading-snug">{{ $bank['name'] }}</p>
+                                            <button type="button"
+                                                    data-copy-text="{{ $bank['account_raw'] }}"
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 text-[11px] font-bold text-slate-700 shadow-2xs transition shrink-0 cursor-pointer">
+                                                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                                <span>Salin No. Rek</span>
+                                            </button>
+                                        </div>
+                                        <p class="text-xs font-semibold text-slate-700 font-mono mt-1">Rek: {{ $bank['account_number'] }}</p>
+                                        <p class="text-[11.5px] text-slate-500 mt-0.5 leading-snug">a.n. {{ $bank['account_holder'] }}</p>
+                                    </div>
                                 </div>
                             </div>
                         @endforeach
